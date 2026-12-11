@@ -12,3 +12,5 @@ sdk/
 !.env.example
 state/
 .autopilot/
+__pycache__/
+*.pyc

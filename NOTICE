@@ -1,0 +1,14 @@
+qnx-smbus
+Copyright 2026 Muhammad Aiman
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The QNX Software Development Platform (SDP) is NOT included in this repository.
+Building the QNX driver and tools requires your own QNX SDP 8.0 installation,
+which provides the I2C Driver Development Kit library (libi2c-master), the PCI
+server client library (libpci) and their headers. Those files are proprietary
+to their owner and are licensed separately under the QNX license terms.
+
+The PIIX4 register model used by the host tests was written from the public
+Intel 82371AB (PIIX4) datasheet. No code from other SMBus driver or emulator
+projects is included.

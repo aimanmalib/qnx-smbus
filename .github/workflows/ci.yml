@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0
+# Host-side checks only: the protocol core and its register simulator.
+# QNX builds need a QNX SDP and run on a QNX target, not in CI.
+name: host-tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build core and run unit tests
+        run: bash scripts/gerbang-ujian.sh
