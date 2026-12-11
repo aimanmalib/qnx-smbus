@@ -22,7 +22,7 @@ driver_gone() { [ ! -e "$DEV" ]; }
 
 driver_start() {
     rm -f "$PIDFILE"
-    echo "\$ sudo -n $BIN/smb-piix4 -p $PORT -w $PIDFILE ${*:+$* }--u ${UNIT:-0} &"
+    echo "\$ sudo -n $BIN/smb-piix4 -p $PORT -w ./${PIDFILE##*/} ${*:+$* }--u ${UNIT:-0} &"
     sudo -n "$BIN/smb-piix4" -p "$PORT" -w "$PIDFILE" ${1+"$@"} --u "${UNIT:-0}" > "$LOG" 2>&1 &
     wait_for driver_ready
     PID=$(cat "$PIDFILE" 2>/dev/null)

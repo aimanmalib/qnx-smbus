@@ -19,7 +19,7 @@ TEXT_OFF=0x00
 TEXT="qnx-smbus e2e"
 FILE_ADDR=0x51
 FILE_OFF=0x40
-FILE_BIN=$(pwd)/e2e-pattern.bin
+FILE_BIN=e2e-pattern.bin
 EMPTY_ADDR=0x30
 RESERVED_ADDR=0x7f
 . scripts/qnx-driver.sh
@@ -75,7 +75,7 @@ tool -x read $TEXT_ADDR $TEXT_OFF "$TEXT_LEN"
 echo
 echo "## 4. eeprom-write a binary file (write + read-back verify)"
 for v in $FILE_HEX; do printf "\\$(printf '%03o' "$v")"; done > "$FILE_BIN"
-echo "\$ od -An -tx1 $(basename "$FILE_BIN")"; od -An -tx1 "$FILE_BIN"
+echo "\$ od -An -tx1 $FILE_BIN"; od -An -tx1 "$FILE_BIN"
 tool eeprom-write $FILE_ADDR "$FILE_BIN" $FILE_OFF
 case "$OUT" in *"written and verified"*) ok=$RC ;; *) ok=1 ;; esac
 check $ok "eeprom-write $FILE_LEN bytes to $FILE_ADDR"
