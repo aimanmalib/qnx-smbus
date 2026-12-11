@@ -1,0 +1,77 @@
+build-qnx: build/qnx/smb-piix4 build/qnx/i2c-probe
+# qnx-smbus first light
+target: qnx-target (QNX 8.0.0 x86pc)
+source: 05f2626
+
+## PCI function (pci-tool -v, PIIX4 SMBus lines)
+	vid/did: 8086/7113
+		<vendor id - unknown>, <device id - unknown>
+	class/subclass/reg: 06/80/00
+
+## before the driver
+$ ls /dev/i2c0
+ls: /dev/i2c0: No such file or directory
+[rc=1]
+
+## start
+$ sudo -n build/qnx/smb-piix4 -p 0x700 -w /data/home/qnxuser/qnx-smbus/src-05f2626/smb-piix4.pid -v --u 0 &
+smb-piix4: found 8086:7113 at B0:D01:F3
+smb-piix4: PIIX4 SMBus at port 0x700 ready
+driver pid recorded: 277000233
+$ ls -l /dev/i2c0
+crw-rw----  1 root root 0,   1 2026-12-11 22:25 /dev/i2c0
+[rc=0]
+
+## devctl through the DDK resource manager
+$ sudo -n build/qnx/i2c-probe -d /dev/i2c0 -a 0x50 -r 0x00
+/dev/i2c0: DCMD_I2C_DRIVER_INFO speed_mode=0x1 addr_mode=0x2 caps=0x1
+/dev/i2c0: DCMD_I2C_SENDRECV addr 0x50 reg 0x00 -> 0x00
+[rc=0]
+$ sudo -n build/qnx/i2c-probe -d /dev/i2c0 -a 0x51 -r 0x00
+/dev/i2c0: DCMD_I2C_DRIVER_INFO speed_mode=0x1 addr_mode=0x2 caps=0x1
+/dev/i2c0: DCMD_I2C_SENDRECV addr 0x51 reg 0x00 -> 0x00
+[rc=0]
+$ sudo -n build/qnx/i2c-probe -d /dev/i2c0 -a 0x52 -r 0x00
+/dev/i2c0: DCMD_I2C_DRIVER_INFO speed_mode=0x1 addr_mode=0x2 caps=0x1
+/dev/i2c0: DCMD_I2C_SENDRECV addr 0x52 reg 0x00 -> 0x00
+[rc=0]
+$ sudo -n build/qnx/i2c-probe -d /dev/i2c0 -a 0x53 -r 0x00
+/dev/i2c0: DCMD_I2C_DRIVER_INFO speed_mode=0x1 addr_mode=0x2 caps=0x1
+/dev/i2c0: DCMD_I2C_SENDRECV addr 0x53 reg 0x00 -> 0x00
+[rc=0]
+$ sudo -n build/qnx/i2c-probe -d /dev/i2c0 -a 0x54 -r 0x00
+/dev/i2c0: DCMD_I2C_DRIVER_INFO speed_mode=0x1 addr_mode=0x2 caps=0x1
+/dev/i2c0: DCMD_I2C_SENDRECV addr 0x54 reg 0x00 -> 0x00
+[rc=0]
+$ sudo -n build/qnx/i2c-probe -d /dev/i2c0 -a 0x55 -r 0x00
+/dev/i2c0: DCMD_I2C_DRIVER_INFO speed_mode=0x1 addr_mode=0x2 caps=0x1
+/dev/i2c0: DCMD_I2C_SENDRECV addr 0x55 reg 0x00 -> 0x00
+[rc=0]
+$ sudo -n build/qnx/i2c-probe -d /dev/i2c0 -a 0x56 -r 0x00
+/dev/i2c0: DCMD_I2C_DRIVER_INFO speed_mode=0x1 addr_mode=0x2 caps=0x1
+/dev/i2c0: DCMD_I2C_SENDRECV addr 0x56 reg 0x00 -> 0x00
+[rc=0]
+$ sudo -n build/qnx/i2c-probe -d /dev/i2c0 -a 0x57 -r 0x00
+/dev/i2c0: DCMD_I2C_DRIVER_INFO speed_mode=0x1 addr_mode=0x2 caps=0x1
+/dev/i2c0: DCMD_I2C_SENDRECV addr 0x57 reg 0x00 -> 0x00
+[rc=0]
+$ sudo -n build/qnx/i2c-probe -d /dev/i2c0 -a 0x30 -r 0x00
+/dev/i2c0: DCMD_I2C_DRIVER_INFO speed_mode=0x1 addr_mode=0x2 caps=0x1
+/dev/i2c0: DCMD_I2C_SENDRECV addr 0x30 reg 0x00: Input/output error; DCMD_I2C_STATUS 0x211 (NACK: no device)
+[rc=1]
+
+## driver log (-v)
+smb-piix4: found 8086:7113 at B0:D01:F3
+smb-piix4: PIIX4 SMBus at port 0x700 ready
+smb-piix4: xfer addr 0x30 len 2: no acknowledge (DEV_ERR)
+
+## stop (by recorded pid)
+$ sudo -n kill 277000233
+[rc=0]
+$ ls /dev/i2c0
+ls: /dev/i2c0: No such file or directory
+[rc=1]
+$ pidin -p 277000233
+(no process 277000233)
+$ pidin | grep smb-piix4
+(no smb-piix4 running)
