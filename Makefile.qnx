@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0
+# Cross build from a QNX SDP 8.0 host installation (source qnxsdp-env.sh
+# first so QNX_TARGET is set). Documented, not exercised by our CI: the
+# tested path is the native build on the target, scripts/build-qnx.sh.
+#   make -f Makefile.qnx
+QCC     ?= qcc
+VARIANT ?= gcc_ntox86_64
+CFLAGS  := -V$(VARIANT) -std=gnu11 -O2 -Wall -Wextra -Werror -Isrc/core -Isrc/qnx
+LDLIBS  := -li2c-master -lsecpol -lpci
+OUT     := build/qnx-cross
+
+.PHONY: all clean
+all: $(OUT)/smb-piix4 $(OUT)/i2c-probe
+
+$(OUT)/smb-piix4: $(wildcard src/core/*.c src/qnx/*.c src/core/*.h src/qnx/*.h)
+	@mkdir -p $(OUT)
+	$(QCC) $(CFLAGS) -o $@ $(wildcard src/core/*.c src/qnx/*.c) $(LDLIBS)
+
+$(OUT)/i2c-probe: tools/i2c-probe.c
+	@mkdir -p $(OUT)
+	$(QCC) $(CFLAGS) -o $@ $<
+
+clean:
+	rm -rf $(OUT)

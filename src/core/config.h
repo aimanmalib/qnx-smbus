@@ -11,6 +11,24 @@
 #define SMB_CFG_PCI_VENDOR        0x8086u
 #define SMB_CFG_PCI_DEVICE        0x7113u
 
+/* Accepted SMBus I/O base range: SMBBA bits 15:4, so 16-byte aligned. */
+#define SMB_CFG_PORT_MIN          0x10u
+#define SMB_CFG_PORT_MAX          0xfff0u
+#define SMB_CFG_PORT_ALIGN        0x10u
+/* Number of I/O ports the controller decodes (and the driver maps). */
+#define SMB_CFG_PORT_SPAN         16u
+
+/* Upper bounds accepted for the polling options (-n/-r, -d). */
+#define SMB_CFG_POLL_MAX_LIMIT    1000000u
+#define SMB_CFG_POLL_DELAY_LIMIT  10000u
+
+/* Nominal SMBus clock (SMBus specification, standard mode); the PIIX4
+ * clock is fixed by hardware, so this is reported, never measured. */
+#define SMB_CFG_BUS_SPEED_HZ      100000u
+
+/* Buffer size for option / start-up error messages. */
+#define SMB_CFG_ERRMSG_LEN        160u
+
 /* Default resource manager unit: /dev/i2c<unit>. */
 #define SMB_CFG_DEFAULT_UNIT      0u
 
