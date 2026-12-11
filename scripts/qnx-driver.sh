@@ -1,13 +1,15 @@
 #!/bin/sh
 # SPDX-License-Identifier: Apache-2.0
 # Shared helpers for the on-target scripts (sourced, not run): start
-# smb-piix4 and record its pid, stop it by that pid only.
+# smb-piix4 and record its pid, stop it by that pid only; small text helpers.
 # Expects: PORT, UNIT, BIN; sets DEV, PIDFILE, LOG, PID.
 DEV=/dev/i2c${UNIT:-0}
 PIDFILE=$(pwd)/smb-piix4.pid
 LOG=$(pwd)/smb-piix4.log
 START_WAIT=${START_WAIT:-20}
 
+# Bytes of a string as "0x.. 0x..", the format of "smbus-tool -x read".
+hex_of() { printf '%s' "$1" | od -An -v -tx1 | tr -s ' \n' '  ' | sed 's/^ *//; s/ *$//; s/\([0-9a-f][0-9a-f]\)/0x\1/g'; }
 run() { echo "\$ ${*:-}"; "$@" 2>&1; echo "[rc=$?]"; }
 
 # Wait (bounded, in whole seconds) until "$@" succeeds.

@@ -35,8 +35,6 @@ tool() {
     [ -n "$OUT" ] && echo "$OUT"
     echo "[rc=$RC]"
 }
-# Bytes of a string as "0x.. 0x..", the format of "smbus-tool -x read".
-hex_of() { printf '%s' "$1" | od -An -v -tx1 | tr -s ' \n' '  ' | sed 's/^ *//; s/ *$//; s/\([0-9a-f][0-9a-f]\)/0x\1/g'; }
 count_of() { set -- $1; echo $#; }
 
 echo "# qnx-smbus end-to-end (smb-piix4 + smbus-tool)"

@@ -17,6 +17,7 @@ static const char usage[] =
     "  -r <count>  status reads while waiting for an idle bus (default 100)\n"
     "  -f          start without the PCI 8086:7113 presence check\n"
     "  -w <file>   write the driver process id to <file>\n"
+    "  -U <u>:<g>  after start-up run as user id u, group id g (non-root)\n"
     "  -v          more log output (repeatable)\n";
 
 const char *smb_opts_usage(void)
@@ -56,6 +57,21 @@ static int number(const char *s, unsigned long lo, unsigned long hi, unsigned *o
     return 0;
 }
 
+/* "<uid>:<gid>", both numeric and non-zero (root is what -U gives up). */
+static int ids(const char *s, unsigned *uid, unsigned *gid)
+{
+    char buf[SMB_CFG_IDS_LEN];
+    const char *colon = strchr(s, ':');
+    size_t n = colon ? (size_t)(colon - s) : 0u;
+    if (colon == NULL || n == 0u || n >= sizeof(buf)) {
+        return -1;
+    }
+    memcpy(buf, s, n);
+    buf[n] = '\0';
+    return (number(buf, 1, SMB_CFG_ID_MAX, uid) == 0 &&
+            number(colon + 1, 1, SMB_CFG_ID_MAX, gid) == 0) ? 0 : -1;
+}
+
 int smb_opts_parse(struct smb_opts *o, int argc, char *const argv[], char *err, unsigned errlen)
 {
     int have_port = 0;
@@ -70,7 +86,7 @@ int smb_opts_parse(struct smb_opts *o, int argc, char *const argv[], char *err, 
         char flag = a[1];
         if (flag == 'v') { o->verbose++; continue; }
         if (flag == 'f') { o->skip_pci = 1; continue; }
-        if (strchr("pndrw", flag) == NULL) {
+        if (strchr("pndrwU", flag) == NULL) {
             return fail(err, errlen, "unknown option", a);
         }
         if (i + 1 >= argc) {
@@ -99,6 +115,12 @@ int smb_opts_parse(struct smb_opts *o, int argc, char *const argv[], char *err, 
             if (number(val, 1, SMB_CFG_POLL_MAX_LIMIT, &o->busy_retries) != 0) {
                 return fail(err, errlen, "bad busy retry count", val);
             }
+            break;
+        case 'U':
+            if (ids(val, &o->uid, &o->gid) != 0) {
+                return fail(err, errlen, "bad -U (numeric <uid>:<gid>, not root)", val);
+            }
+            o->drop = 1;
             break;
         default: /* 'w' */
             if (val[0] == '\0') {

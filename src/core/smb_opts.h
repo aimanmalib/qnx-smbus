@@ -17,6 +17,8 @@ struct smb_opts {
     unsigned verbose;       /* -v, repeatable */
     int skip_pci;           /* -f: do not require PCI 8086:7113 */
     const char *pidfile;    /* -w: write the driver pid here */
+    int drop;               /* -U given: run as uid:gid after start-up */
+    unsigned uid, gid;      /* -U <uid>:<gid>, both non-zero */
 };
 
 /* Fill defaults from config.h. */

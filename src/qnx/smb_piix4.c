@@ -7,7 +7,6 @@
  * i2c_master_getfuncs(). The SMBus protocol itself lives in src/core/.
  */
 #include <errno.h>
-#include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -22,28 +21,29 @@
 #include "config.h"
 #include "smb_opts.h"
 #include "smb_qnx.h"
+#include "smbus_bus.h"
 #include "smbus_core.h"
 
 struct piix4 {
-    struct smb_dev dev;
+    struct smb_bus bus;     /* protocol core + its transaction mutex */
     struct smb_hw hw;
     struct smb_opts opts;
     struct smb_pci pci;
     uintptr_t io;           /* handle from mmap_device_io() */
     unsigned addr;          /* current slave address (7-bit) */
-    pthread_mutex_t lock;   /* one SMBus transaction at a time */
+    int bus_ready;          /* smb_bus_init() succeeded */
 };
 
 static uint8_t hw_in8(void *ctx, unsigned port)
 {
     struct piix4 *p = ctx;
-    return in8(p->io + (port - p->dev.base));
+    return in8(p->io + (port - p->bus.dev.base));
 }
 
 static void hw_out8(void *ctx, unsigned port, uint8_t value)
 {
     struct piix4 *p = ctx;
-    out8(p->io + (port - p->dev.base), value);
+    out8(p->io + (port - p->bus.dev.base), value);
 }
 
 static void hw_delay_us(void *ctx, unsigned usec)
@@ -74,9 +74,7 @@ static void log_rc(const struct piix4 *p, const char *op, unsigned len, int rc)
 static i2c_status_t piix4_send(void *hdl, void *buf, unsigned int len, unsigned int stop)
 {
     struct piix4 *p = hdl;
-    pthread_mutex_lock(&p->lock);
-    int rc = smb_i2c_send(&p->dev, p->addr, buf, len, stop != 0u);
-    pthread_mutex_unlock(&p->lock);
+    int rc = smb_bus_send(&p->bus, p->addr, buf, len, stop != 0u);
     log_rc(p, "send", len, rc);
     return to_i2c_status(rc);
 }
@@ -84,28 +82,17 @@ static i2c_status_t piix4_send(void *hdl, void *buf, unsigned int len, unsigned 
 static i2c_status_t piix4_recv(void *hdl, void *buf, unsigned int len, unsigned int stop)
 {
     struct piix4 *p = hdl;
-    pthread_mutex_lock(&p->lock);
-    int rc = smb_i2c_recv(&p->dev, p->addr, buf, len, stop != 0u);
-    pthread_mutex_unlock(&p->lock);
+    int rc = smb_bus_recv(&p->bus, p->addr, buf, len, stop != 0u);
     log_rc(p, "recv", len, rc);
     return to_i2c_status(rc);
 }
 
-/* Combined write-then-read: the controller cannot hold the bus between
- * messages, so the pair is turned into one SMBus transaction here. */
+/* Combined write-then-read: one locked SMBus transaction (smb_i2c_xfer). */
 static i2c_status_t piix4_xfer(void *const hdl, void *const send_buf, const uint32_t send_len,
                                void *const recv_buf, const uint32_t recv_len)
 {
     struct piix4 *p = hdl;
-    int rc = SMB_OK;
-    pthread_mutex_lock(&p->lock);
-    if (send_len > 0u) {
-        rc = smb_i2c_send(&p->dev, p->addr, send_buf, send_len, recv_len == 0u);
-    }
-    if (rc == SMB_OK && (recv_len > 0u || send_len == 0u)) {
-        rc = smb_i2c_recv(&p->dev, p->addr, recv_buf, recv_len, 1);
-    }
-    pthread_mutex_unlock(&p->lock);
+    int rc = smb_bus_xfer(&p->bus, p->addr, send_buf, send_len, recv_buf, recv_len);
     log_rc(p, "xfer", send_len + recv_len, rc);
     return to_i2c_status(rc);
 }
@@ -155,9 +142,7 @@ static int piix4_driver_info(void *hdl, i2c_driver_info_t *info)
 static int piix4_bus_reset(void *hdl)
 {
     struct piix4 *p = hdl;
-    pthread_mutex_lock(&p->lock);
-    int rc = smb_bus_reset(&p->dev);
-    pthread_mutex_unlock(&p->lock);
+    int rc = smb_bus_reset_locked(&p->bus);
     return rc == SMB_OK ? EOK : EIO;
 }
 
@@ -180,7 +165,9 @@ static void piix4_fini(void *hdl)
     if (p->opts.pidfile != NULL) {
         unlink(p->opts.pidfile);
     }
-    pthread_mutex_destroy(&p->lock);
+    if (p->bus_ready) {
+        smb_bus_destroy(&p->bus);
+    }
     free(p);
 }
 
@@ -191,7 +178,6 @@ static void *piix4_init(int argc, char *argv[])
     if (p == NULL) {
         return NULL;
     }
-    pthread_mutex_init(&p->lock, NULL);
     smb_opts_defaults(&p->opts);
     if (smb_opts_parse(&p->opts, argc, argv, err, sizeof(err)) != 0) {
         smb_err("%s\n%s", err, smb_opts_usage());
@@ -215,11 +201,16 @@ static void *piix4_init(int argc, char *argv[])
     p->hw.out8 = hw_out8;
     p->hw.delay_us = hw_delay_us;
     p->hw.ctx = p;
-    smb_bind(&p->dev, &p->hw, p->opts.port);
-    p->dev.poll_max = p->opts.poll_max;
-    p->dev.poll_delay_us = p->opts.poll_delay_us;
-    p->dev.busy_retries = p->opts.busy_retries;
-    int rc = smb_probe(&p->dev);
+    int rc = smb_bus_init(&p->bus, &p->hw, p->opts.port);
+    if (rc != SMB_OK) {
+        smb_err("cannot set up the controller: %s", smb_strerror(rc));
+        goto fail;
+    }
+    p->bus_ready = 1;
+    p->bus.dev.poll_max = p->opts.poll_max;
+    p->bus.dev.poll_delay_us = p->opts.poll_delay_us;
+    p->bus.dev.busy_retries = p->opts.busy_retries;
+    rc = smb_probe(&p->bus.dev);
     if (rc != SMB_OK) {
         smb_err("no PIIX4 SMBus at port 0x%x: %s", p->opts.port, smb_strerror(rc));
         goto fail;
@@ -229,8 +220,15 @@ static void *piix4_init(int argc, char *argv[])
         p->opts.pidfile = NULL;
         goto fail;
     }
+    if (p->opts.drop && smb_drop_privileges(p->opts.uid, p->opts.gid, p->opts.verbose) != 0) {
+        goto fail_pidfile;
+    }
     smb_info(p->opts.verbose, "PIIX4 SMBus at port 0x%x ready", p->opts.port);
     return p;
+fail_pidfile:
+    if (p->opts.pidfile != NULL) {
+        unlink(p->opts.pidfile);
+    }
 fail:
     p->opts.pidfile = NULL;
     piix4_fini(p);

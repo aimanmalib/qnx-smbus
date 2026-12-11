@@ -23,4 +23,8 @@ void smb_info(unsigned verbose, const char *fmt, ...) __attribute__((format(prin
 /* Write getpid() to path (created 0644). 0 or -1 with errno. */
 int smb_write_pidfile(const char *path);
 
+/* Become uid:gid, keeping only the abilities the driver needs (IO,
+ * PATHSPACE, PUBLIC_CHANNEL); all others denied and locked. 0 or -1. */
+int smb_drop_privileges(unsigned uid, unsigned gid, unsigned verbose);
+
 #endif

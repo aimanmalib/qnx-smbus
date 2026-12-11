@@ -97,6 +97,19 @@ int smb_i2c_recv(struct smb_dev *dev, unsigned addr, uint8_t *buf, unsigned len,
     return SMB_ERR_UNSUPP;
 }
 
+int smb_i2c_xfer(struct smb_dev *dev, unsigned addr, const uint8_t *sbuf, unsigned slen,
+                 uint8_t *rbuf, unsigned rlen)
+{
+    int rc = SMB_OK;
+    if (slen > 0u) {
+        rc = smb_i2c_send(dev, addr, sbuf, slen, rlen == 0u);
+    }
+    if (rc == SMB_OK && (rlen > 0u || slen == 0u)) {
+        rc = smb_i2c_recv(dev, addr, rbuf, rlen, 1);
+    }
+    return rc;
+}
+
 int smb_i2c_class(int status)
 {
     switch (status) {

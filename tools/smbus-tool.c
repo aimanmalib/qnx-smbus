@@ -12,6 +12,8 @@
  *     dump <addr>                       all 256 offsets
  *     eeprom-write <addr> <file> [off]  write a file, then read it back
  *     bus-reset                         DCMD_I2C_BUS_RESET
+ *     loop <addr> <off> <n> <count>     re-read n bytes count times (0 = until
+ *                                       an error); every read must match the first
  *   -x  print read data as "0x.. 0x.." (accepted back by write)
  *
  * Exit status: 0 success, 1 transfer or I/O error, 2 usage error.
@@ -29,25 +31,11 @@
 
 #include "config.h"
 #include "smbt_fmt.h"
+#include "smbt_io.h"
 
-#define EXIT_XFER  1
-#define EXIT_USAGE 2
+#define EXIT_XFER  SMBT_EXIT_XFER
+#define EXIT_USAGE SMBT_EXIT_USAGE
 
-/* Each devctl takes its header immediately followed by the data bytes. */
-struct send_msg {
-    i2c_send_t hdr;
-    uint8_t data[2];
-};
-struct recv_msg {
-    i2c_recv_t hdr;
-    uint8_t data[1];
-};
-struct sendrecv_msg {
-    i2c_sendrecv_t hdr;
-    uint8_t data[1];
-};
-
-static int g_fd = -1;
 static const char *g_dev = SMB_CFG_TOOL_DEVICE;
 static int g_hex;
 
@@ -57,110 +45,9 @@ static int usage(void)
             "usage: smbus-tool [-d /dev/i2cN] [-x] <command>\n"
             "  info | scan | bus-reset\n"
             "  read <addr> <off> [n]       write <addr> <off> <byte>... | -s <text>\n"
-            "  dump <addr>                 eeprom-write <addr> <file> [off]\n");
+            "  dump <addr>                 eeprom-write <addr> <file> [off]\n"
+            "  loop <addr> <off> <n> <count>   (count 0 = until an error)\n");
     return EXIT_USAGE;
-}
-
-/* After a failed devctl: name the I2C status the driver recorded. */
-static int report(const char *what, unsigned addr, int rc)
-{
-    i2c_status_t st = 0;
-    int src = devctl(g_fd, DCMD_I2C_STATUS, &st, sizeof(st), NULL);
-    fprintf(stderr, "smbus-tool: %s 0x%02x: %s", what, addr, strerror(rc));
-    if (src == EOK && (st & I2C_STATUS_NACK)) {
-        fprintf(stderr, "; NACK (no device acknowledged)\n");
-    } else if (src == EOK && (st & I2C_STATUS_ARBL)) {
-        fprintf(stderr, "; bus collision (arbitration lost)\n");
-    } else if (src == EOK) {
-        fprintf(stderr, "; status 0x%x\n", (unsigned)st);
-    } else {
-        fprintf(stderr, "\n");
-    }
-    return rc;
-}
-
-static int status_is_nack(void)
-{
-    i2c_status_t st = 0;
-    return devctl(g_fd, DCMD_I2C_STATUS, &st, sizeof(st), NULL) == EOK && (st & I2C_STATUS_NACK);
-}
-
-/* SMBus read-byte (receive only); silent, the caller classifies errors. */
-static int read_byte(unsigned addr, uint8_t *val)
-{
-    struct recv_msg m;
-    memset(&m, 0, sizeof(m));
-    m.hdr.slave.addr = addr;
-    m.hdr.slave.fmt = I2C_ADDRFMT_7BIT;
-    m.hdr.len = 1;
-    m.hdr.stop = 1;
-    int rc = devctl(g_fd, DCMD_I2C_RECV, &m, sizeof(m), NULL);
-    if (rc == EOK) {
-        *val = m.data[0];
-    }
-    return rc;
-}
-
-/* SMBus read-byte-data: command byte out, one byte back. */
-static int read_byte_data(unsigned addr, unsigned off, uint8_t *val)
-{
-    struct sendrecv_msg m;
-    memset(&m, 0, sizeof(m));
-    m.hdr.slave.addr = addr;
-    m.hdr.slave.fmt = I2C_ADDRFMT_7BIT;
-    m.hdr.send_len = 1;
-    m.hdr.recv_len = 1;
-    m.hdr.stop = 1;
-    m.data[0] = (uint8_t)off;
-    int rc = devctl(g_fd, DCMD_I2C_SENDRECV, &m, sizeof(m), NULL);
-    if (rc != EOK) {
-        return report("read", addr, rc);
-    }
-    *val = m.data[0];
-    return EOK;
-}
-
-/* SMBus write-byte-data. A device busy programming a previous byte NACKs:
- * retry a bounded number of times before reporting the error. */
-static int write_byte_data(unsigned addr, unsigned off, uint8_t val)
-{
-    struct send_msg m;
-    int rc = EIO;
-    for (unsigned attempt = 0; attempt <= SMB_CFG_TOOL_WRITE_RETRIES; attempt++) {
-        memset(&m, 0, sizeof(m));
-        m.hdr.slave.addr = addr;
-        m.hdr.slave.fmt = I2C_ADDRFMT_7BIT;
-        m.hdr.len = 2;
-        m.hdr.stop = 1;
-        m.data[0] = (uint8_t)off;
-        m.data[1] = val;
-        rc = devctl(g_fd, DCMD_I2C_SEND, &m, sizeof(m), NULL);
-        if (rc == EOK || !status_is_nack()) {
-            break;
-        }
-        usleep(SMB_CFG_TOOL_RETRY_DELAY_US);
-    }
-    return rc == EOK ? EOK : report("write", addr, rc);
-}
-
-static int read_range(unsigned addr, unsigned off, unsigned n, uint8_t *buf)
-{
-    for (unsigned i = 0; i < n; i++) {
-        if (read_byte_data(addr, off + i, &buf[i]) != EOK) {
-            return EXIT_XFER;
-        }
-    }
-    return 0;
-}
-
-static int write_range(unsigned addr, unsigned off, const uint8_t *buf, unsigned n)
-{
-    for (unsigned i = 0; i < n; i++) {
-        if (write_byte_data(addr, off + i, buf[i]) != EOK) {
-            return EXIT_XFER;
-        }
-    }
-    return 0;
 }
 
 static void print_data(unsigned off, const uint8_t *buf, unsigned n)
@@ -185,7 +72,7 @@ static int cmd_info(void)
 {
     i2c_driver_info_t info;
     memset(&info, 0, sizeof(info));
-    int rc = devctl(g_fd, DCMD_I2C_DRIVER_INFO, &info, sizeof(info), NULL);
+    int rc = devctl(smbt_fd, DCMD_I2C_DRIVER_INFO, &info, sizeof(info), NULL);
     if (rc != EOK) {
         fprintf(stderr, "smbus-tool: DCMD_I2C_DRIVER_INFO: %s\n", strerror(rc));
         return EXIT_XFER;
@@ -204,8 +91,8 @@ static int cmd_scan(void)
     memset(state, SMBT_SCAN_SKIP, sizeof(state));
     for (unsigned a = SMB_CFG_SCAN_FIRST; a <= SMB_CFG_SCAN_LAST; a++) {
         uint8_t v;
-        int rc = read_byte(a, &v);
-        state[a] = (rc == EOK) ? SMBT_SCAN_PRESENT : status_is_nack() ? SMBT_SCAN_ABSENT : SMBT_SCAN_ERROR;
+        int rc = smbt_read_byte(a, &v);
+        state[a] = (rc == EOK) ? SMBT_SCAN_PRESENT : smbt_status_is_nack() ? SMBT_SCAN_ABSENT : SMBT_SCAN_ERROR;
     }
     if (smbt_format_scan(text, sizeof(text), state) < 0) {
         return EXIT_XFER;
@@ -247,7 +134,7 @@ static int cmd_read(int argc, char *argv[])
     if (parse_target(argv, n, &addr, &off) != 0) {
         return EXIT_USAGE;
     }
-    if (read_range(addr, off, n, buf) != 0) {
+    if (smbt_read_range(addr, off, n, buf) != 0) {
         return EXIT_XFER;
     }
     print_data(off, buf, n);
@@ -279,7 +166,7 @@ static int cmd_write(int argc, char *argv[])
     if (parse_target(argv, (unsigned)n, &addr, &off) != 0) {
         return EXIT_USAGE;
     }
-    if (write_range(addr, off, buf, (unsigned)n) != 0) {
+    if (smbt_write_range(addr, off, buf, (unsigned)n) != 0) {
         return EXIT_XFER;
     }
     printf("wrote %d byte(s) to 0x%02x at 0x%02x\n", n, addr, off);
@@ -318,7 +205,7 @@ static int cmd_eeprom_write(int argc, char *argv[])
                 SMB_CFG_EEPROM_SIZE);
         return EXIT_USAGE;
     }
-    if (write_range(addr, off, buf, (unsigned)n) != 0 || read_range(addr, off, (unsigned)n, back) != 0) {
+    if (smbt_write_range(addr, off, buf, (unsigned)n) != 0 || smbt_read_range(addr, off, (unsigned)n, back) != 0) {
         return EXIT_XFER;
     }
     for (size_t i = 0; i < n; i++) {
@@ -332,9 +219,42 @@ static int cmd_eeprom_write(int argc, char *argv[])
     return 0;
 }
 
+/* Re-read the same bytes on one open descriptor; every read must equal the
+ * first. The robustness checks use it: other clients and a driver restart
+ * must never make it return wrong data, and a killed driver must end it
+ * with an error rather than leave it blocked. */
+static int cmd_loop(int argc, char *argv[])
+{
+    unsigned addr, off, n, count, done = 0, bad = 0;
+    uint8_t ref[SMB_CFG_EEPROM_SIZE], cur[SMB_CFG_EEPROM_SIZE];
+    if (argc != 4 || smbt_parse_uint(argv[2], SMB_CFG_EEPROM_SIZE, &n) != 0 ||
+        smbt_parse_uint(argv[3], SMB_CFG_TOOL_LOOP_MAX, &count) != 0) {
+        return usage();
+    }
+    if (parse_target(argv, n, &addr, &off) != 0) {
+        return EXIT_USAGE;
+    }
+    int rc = smbt_read_range(addr, off, n, ref);
+    if (rc == 0) {
+        done = 1;
+        printf("loop 0x%02x at 0x%02x: %u byte(s) per read, reference taken\n", addr, off, n);
+        fflush(stdout);
+    }
+    while (rc == 0 && (count == 0u || done < count)) {
+        rc = smbt_read_range(addr, off, n, cur);
+        if (rc == 0) {
+            done++;
+            bad += memcmp(ref, cur, n) != 0;
+        }
+    }
+    printf("loop 0x%02x: %s after %u read(s), %u mismatch(es)\n", addr,
+           rc == 0 ? "finished" : "stopped by an error", done, bad);
+    return (rc == 0 && bad == 0u) ? 0 : EXIT_XFER;
+}
+
 static int cmd_bus_reset(void)
 {
-    int rc = devctl(g_fd, DCMD_I2C_BUS_RESET, NULL, 0, NULL);
+    int rc = devctl(smbt_fd, DCMD_I2C_BUS_RESET, NULL, 0, NULL);
     if (rc != EOK) {
         fprintf(stderr, "smbus-tool: DCMD_I2C_BUS_RESET: %s\n", strerror(rc));
         return EXIT_XFER;
@@ -359,8 +279,8 @@ int main(int argc, char *argv[])
     const char *cmd = argv[optind];
     int nargs = argc - optind - 1;
     char **args = argv + optind + 1;
-    g_fd = open(g_dev, O_RDWR);
-    if (g_fd < 0) {
+    smbt_fd = open(g_dev, O_RDWR);
+    if (smbt_fd < 0) {
         fprintf(stderr, "smbus-tool: open %s: %s\n", g_dev, strerror(errno));
         return EXIT_XFER;
     }
@@ -377,11 +297,13 @@ int main(int argc, char *argv[])
         rc = cmd_dump(nargs, args);
     } else if (strcmp(cmd, "eeprom-write") == 0) {
         rc = cmd_eeprom_write(nargs, args);
+    } else if (strcmp(cmd, "loop") == 0) {
+        rc = cmd_loop(nargs, args);
     } else if (strcmp(cmd, "bus-reset") == 0 && nargs == 0) {
         rc = cmd_bus_reset();
     } else {
         rc = usage();
     }
-    close(g_fd);
+    close(smbt_fd);
     return rc;
 }

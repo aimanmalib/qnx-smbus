@@ -73,6 +73,7 @@ def load():
     _sig(lib, "smb_block_write", [dev, u, u8, buf, u])
     _sig(lib, "smb_i2c_send", [dev, u, buf, u, ctypes.c_int])
     _sig(lib, "smb_i2c_recv", [dev, u, ctypes.c_void_p, u, ctypes.c_int])
+    _sig(lib, "smb_i2c_xfer", [dev, u, buf, u, ctypes.c_void_p, u])
     _sig(lib, "smb_i2c_class", [ctypes.c_int])
     sim = ctypes.c_void_p
     _sig(lib, "piix4_sim_new", [u], sim)
@@ -128,6 +129,11 @@ class Bus:
     def i2c_recv(self, addr, n, stop=1):
         out = ctypes.create_string_buffer(max(n, 1))
         rc = self.lib.smb_i2c_recv(self.ref, addr, out, n, stop)
+        return rc, out.raw[:n]
+
+    def i2c_xfer(self, addr, data, n):
+        out = ctypes.create_string_buffer(max(n, 1))
+        rc = self.lib.smb_i2c_xfer(self.ref, addr, data, len(data), out, n)
         return rc, out.raw[:n]
 
     def block_read(self, addr, cmd):

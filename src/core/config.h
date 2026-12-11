@@ -29,6 +29,10 @@
 /* Buffer size for option / start-up error messages. */
 #define SMB_CFG_ERRMSG_LEN        160u
 
+/* -U <uid>:<gid>: largest id accepted, and the longest uid text. */
+#define SMB_CFG_ID_MAX            0x7fffffffu
+#define SMB_CFG_IDS_LEN           16u
+
 /* Default resource manager unit: /dev/i2c<unit>. */
 #define SMB_CFG_DEFAULT_UNIT      0u
 
@@ -58,5 +62,7 @@
  * times, pausing SMB_CFG_TOOL_RETRY_DELAY_US between attempts. */
 #define SMB_CFG_TOOL_WRITE_RETRIES   50u
 #define SMB_CFG_TOOL_RETRY_DELAY_US  1000u
+/* Largest repeat count "smbus-tool loop" accepts (0 = until an error). */
+#define SMB_CFG_TOOL_LOOP_MAX        1000000u
 
 #endif

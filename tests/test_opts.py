@@ -16,6 +16,9 @@ class SmbOpts(ctypes.Structure):
         ("verbose", ctypes.c_uint),
         ("skip_pci", ctypes.c_int),
         ("pidfile", ctypes.c_char_p),
+        ("drop", ctypes.c_int),
+        ("uid", ctypes.c_uint),
+        ("gid", ctypes.c_uint),
     ]
 
 
@@ -53,6 +56,20 @@ class OptsTest(unittest.TestCase):
         self.assertEqual(rc, sc.SMB_OK)
         self.assertEqual((o.port, o.poll_max, o.poll_delay_us, o.busy_retries), (0x700, 50, 0, 7))
         self.assertEqual((o.verbose, o.skip_pci, o.pidfile), (2, 1, b"/tmp/x.pid"))
+
+    def test_run_as_user(self):
+        rc, o, err = self.parse("-p", "0x700", "-U", "1000:1000")
+        self.assertEqual((rc, err), (sc.SMB_OK, ""))
+        self.assertEqual((o.drop, o.uid, o.gid), (1, 1000, 1000))
+        rc, o, _ = self.parse("-p", "0x700")
+        self.assertEqual(o.drop, 0)
+
+    def test_run_as_user_refuses_root_and_bad_forms(self):
+        for bad in ("0:0", "1000:0", "0:1000", "1000", ":1000", "1000:", "abc:1", "1:x",
+                    "-1:1", "99999999999999999:1", "1000:1000:1"):
+            rc, _, err = self.parse("-p", "0x700", "-U", bad)
+            self.assertEqual(rc, sc.SMB_ERR_ARG, bad)
+            self.assertIn("-U", err)
 
     def test_port_is_required(self):
         rc, _, err = self.parse("-v")

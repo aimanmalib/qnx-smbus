@@ -79,6 +79,11 @@ int smb_block_write(struct smb_dev *dev, unsigned addr, uint8_t cmd, const uint8
  * from the same address (the DDK's send + receive pair). */
 int smb_i2c_send(struct smb_dev *dev, unsigned addr, const uint8_t *buf, unsigned len, int stop);
 int smb_i2c_recv(struct smb_dev *dev, unsigned addr, uint8_t *buf, unsigned len, int stop);
+/* Combined write-then-read (the DDK's xfer / DCMD_I2C_SENDRECV): the
+ * controller cannot hold the bus between messages, so the pair becomes one
+ * SMBus transaction (e.g. command byte + read = read-byte-data). */
+int smb_i2c_xfer(struct smb_dev *dev, unsigned addr, const uint8_t *sbuf, unsigned slen,
+                 uint8_t *rbuf, unsigned rlen);
 
 /* Outcome classes; the QNX glue maps them onto I2C_STATUS_* values. */
 enum smb_i2c_class {

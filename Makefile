@@ -5,7 +5,7 @@
 
 CC      ?= cc
 CFLAGS  ?= -O2
-CFLAGS  += -std=c11 -Wall -Wextra -Werror -fPIC
+CFLAGS  += -std=c11 -Wall -Wextra -Werror -fPIC -pthread
 BUILD   := build/host
 
 CORE_SRC := $(wildcard src/core/*.c)
