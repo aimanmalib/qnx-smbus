@@ -1,0 +1,14 @@
+# Build output
+build/
+out/
+*.o
+*.a
+*.so
+# QNX SDP files are proprietary: never commit headers or libraries copied from an SDP installation
+sdk/
+# Local state
+.env
+.env.*
+!.env.example
+state/
+.autopilot/
