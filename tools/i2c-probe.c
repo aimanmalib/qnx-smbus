@@ -72,14 +72,21 @@ int main(int argc, char *argv[])
     m.hdr.recv_len = 1;
     m.hdr.stop = 1;
     m.data[0] = (uint8_t)reg;
-    int dinfo = 0;
-    rc = devctl(fd, DCMD_I2C_SENDRECV, &m, sizeof(m), &dinfo);
-    close(fd);
+    rc = devctl(fd, DCMD_I2C_SENDRECV, &m, sizeof(m), NULL);
     if (rc != EOK) {
-        printf("%s: DCMD_I2C_SENDRECV addr 0x%02x reg 0x%02x: %s (status 0x%x)\n", dev, addr, reg,
-               strerror(rc), (unsigned)dinfo);
+        i2c_status_t st = 0;
+        int src = devctl(fd, DCMD_I2C_STATUS, &st, sizeof(st), NULL);
+        close(fd);
+        printf("%s: DCMD_I2C_SENDRECV addr 0x%02x reg 0x%02x: %s; DCMD_I2C_STATUS ", dev, addr, reg,
+               strerror(rc));
+        if (src != EOK) {
+            printf("unavailable (%s)\n", strerror(src));
+        } else {
+            printf("0x%x%s\n", (unsigned)st, (st & I2C_STATUS_NACK) ? " (NACK: no device)" : "");
+        }
         return 1;
     }
+    close(fd);
     printf("%s: DCMD_I2C_SENDRECV addr 0x%02x reg 0x%02x -> 0x%02x\n", dev, addr, reg, m.data[0]);
     return 0;
 }

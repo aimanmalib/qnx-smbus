@@ -48,6 +48,9 @@ for a in 0x50 0x51 0x52 0x53 0x54 0x55 0x56 0x57; do
 done
 run sudo -n "$BIN/i2c-probe" -d $DEV -a $EMPTY_ADDR -r 0x00
 echo
+echo "## driver log (-v)"
+cat smb-piix4.log
+echo
 echo "## stop (by recorded pid)"
 run sudo -n kill "$PID"
 sleep 1
