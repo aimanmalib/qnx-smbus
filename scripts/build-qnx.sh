@@ -22,4 +22,5 @@ CFLAGS="-std=gnu11 -O2 -Wall -Wextra -Werror -Isrc/core -Isrc/qnx -isystem $SDK/
 "$CC" $CFLAGS -o "$OUT/smb-piix4" src/core/*.c src/qnx/*.c \
     "$SDK/x86_64/lib/libi2c-master.a" "$SECPOL" -L"$SDK/x86_64/lib" -lpci
 "$CC" $CFLAGS -o "$OUT/i2c-probe" tools/i2c-probe.c
-echo "build-qnx: $OUT/smb-piix4 $OUT/i2c-probe"
+"$CC" $CFLAGS -o "$OUT/smbus-tool" tools/smbus-tool.c src/core/smbt_fmt.c
+echo "build-qnx: $OUT/smb-piix4 $OUT/i2c-probe $OUT/smbus-tool"

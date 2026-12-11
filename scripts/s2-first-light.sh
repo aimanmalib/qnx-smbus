@@ -10,12 +10,9 @@ PATH=/usr/bin:/proc/boot:/system/bin:$PATH
 cd "$(dirname "$0")/.."
 PORT=${1:-0x700}
 UNIT=0
-DEV=/dev/i2c$UNIT
 BIN=build/qnx
-PIDFILE=$(pwd)/smb-piix4.pid
 EMPTY_ADDR=0x30
-
-run() { echo "\$ $*"; "$@" 2>&1; echo "[rc=$?]"; }
+. scripts/qnx-driver.sh
 
 echo "# qnx-smbus first light"
 echo "target: qnx-target ($(uname -s) $(uname -r) $(uname -m))"
@@ -31,14 +28,8 @@ if [ -e "$DEV" ]; then
 fi
 echo
 echo "## start"
-rm -f "$PIDFILE"
-echo "\$ sudo -n $BIN/smb-piix4 -p $PORT -w $PIDFILE -v --u $UNIT &"
-sudo -n "$BIN/smb-piix4" -p "$PORT" -w "$PIDFILE" -v --u $UNIT > smb-piix4.log 2>&1 &
-i=0
-while [ $i -lt 20 ] && ! { [ -s "$PIDFILE" ] && [ -e "$DEV" ]; }; do sleep 1; i=$((i + 1)); done
-cat smb-piix4.log
-PID=$(cat "$PIDFILE" 2>/dev/null)
-[ -n "$PID" ] || { echo "FAIL driver did not start"; exit 1; }
+driver_start -v || { cat "$LOG"; echo "FAIL driver did not start"; exit 1; }
+cat "$LOG"
 echo "driver pid recorded: $PID"
 run ls -l $DEV
 echo
@@ -49,12 +40,10 @@ done
 run sudo -n "$BIN/i2c-probe" -d $DEV -a $EMPTY_ADDR -r 0x00
 echo
 echo "## driver log (-v)"
-cat smb-piix4.log
+cat "$LOG"
 echo
 echo "## stop (by recorded pid)"
-run sudo -n kill "$PID"
-sleep 1
-rm -f "$PIDFILE"
+driver_stop
 run ls $DEV
 echo "\$ pidin -p $PID"
 pidin -p "$PID" 2>&1 | grep -v '^ *pid ' || echo "(no process $PID)"

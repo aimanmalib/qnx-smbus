@@ -48,4 +48,15 @@
 #define SMB_CFG_SCAN_FIRST        0x03u
 #define SMB_CFG_SCAN_LAST         0x77u
 
+/* smbus-tool defaults. */
+#define SMB_CFG_TOOL_DEVICE       "/dev/i2c0"
+/* Bytes addressable with an 8-bit offset (24C02-class EEPROM, SPD). */
+#define SMB_CFG_EEPROM_SIZE       256u
+/* Bytes per hex-dump line. */
+#define SMB_CFG_DUMP_WIDTH        16u
+/* A real EEPROM NACKs while it programs a byte: retry a write this many
+ * times, pausing SMB_CFG_TOOL_RETRY_DELAY_US between attempts. */
+#define SMB_CFG_TOOL_WRITE_RETRIES   50u
+#define SMB_CFG_TOOL_RETRY_DELAY_US  1000u
+
 #endif

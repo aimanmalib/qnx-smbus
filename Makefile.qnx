@@ -10,7 +10,7 @@ LDLIBS  := -li2c-master -lsecpol -lpci
 OUT     := build/qnx-cross
 
 .PHONY: all clean
-all: $(OUT)/smb-piix4 $(OUT)/i2c-probe
+all: $(OUT)/smb-piix4 $(OUT)/i2c-probe $(OUT)/smbus-tool
 
 $(OUT)/smb-piix4: $(wildcard src/core/*.c src/qnx/*.c src/core/*.h src/qnx/*.h)
 	@mkdir -p $(OUT)
@@ -19,6 +19,10 @@ $(OUT)/smb-piix4: $(wildcard src/core/*.c src/qnx/*.c src/core/*.h src/qnx/*.h)
 $(OUT)/i2c-probe: tools/i2c-probe.c
 	@mkdir -p $(OUT)
 	$(QCC) $(CFLAGS) -o $@ $<
+
+$(OUT)/smbus-tool: tools/smbus-tool.c src/core/smbt_fmt.c src/core/smbt_fmt.h src/core/config.h
+	@mkdir -p $(OUT)
+	$(QCC) $(CFLAGS) -o $@ tools/smbus-tool.c src/core/smbt_fmt.c
 
 clean:
 	rm -rf $(OUT)
