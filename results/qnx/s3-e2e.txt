@@ -1,0 +1,108 @@
+# qnx-smbus end-to-end (smb-piix4 + smbus-tool)
+target: qnx-target (QNX 8.0.0 x86pc)
+source: 3247ae4
+fingerprint (cksum):
+2212068082 251176 build/qnx/smb-piix4
+787473949 22944 build/qnx/smbus-tool
+
+## 1. start the driver
+$ sudo -n build/qnx/smb-piix4 -p 0x700 -w ./smb-piix4.pid --u 0 &
+PASS driver start (pid 285888546, /dev/i2c0)
+$ smbus-tool info
+/dev/i2c0: speed_mode 0x1 (standard), addr_mode 0x2 (7-bit), caps 0x1 (force-stop)
+[rc=0]
+PASS driver info
+
+## 2. scan
+$ smbus-tool scan
+      0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
+00:          -- -- -- -- -- -- -- -- -- -- -- -- --
+10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+50: 50 51 52 53 54 55 56 57 -- -- -- -- -- -- -- --
+60: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+70: -- -- -- -- -- -- -- --
+found 8 device(s): 0x50 0x51 0x52 0x53 0x54 0x55 0x56 0x57
+[rc=0]
+PASS scan 8 devices (0x50 0x51 0x52 0x53 0x54 0x55 0x56 0x57)
+
+## 3. write a string, read it back
+$ smbus-tool -x read 0x50 0x00 13
+0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00
+[rc=0]
+$ smbus-tool -x read 0x51 0x40 8
+0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00
+[rc=0]
+$ smbus-tool write 0x50 0x00 -s qnx-smbus e2e
+wrote 13 byte(s) to 0x50 at 0x00
+[rc=0]
+PASS write "qnx-smbus e2e" to 0x50
+$ smbus-tool read 0x50 0x00 16
+0x00: 71 6e 78 2d 73 6d 62 75 73 20 65 32 65 00 00 00  |qnx-smbus e2e...|
+[rc=0]
+$ smbus-tool -x read 0x50 0x00 13
+0x71 0x6e 0x78 0x2d 0x73 0x6d 0x62 0x75 0x73 0x20 0x65 0x32 0x65
+[rc=0]
+PASS read back "qnx-smbus e2e" from 0x50
+
+## 4. eeprom-write a binary file (write + read-back verify)
+$ od -An -tx1 e2e-pattern.bin
+ 51 4e 58 00 7f 80 a5 ff
+$ smbus-tool eeprom-write 0x51 e2e-pattern.bin 0x40
+eeprom-write 0x51: 8 byte(s) at 0x40 written and verified
+[rc=0]
+PASS eeprom-write 8 bytes to 0x51
+
+## 5. restart the driver; data must still be on the device
+$ sudo -n kill 285888546
+[rc=0]
+PASS driver stopped (pid 285888546)
+$ sudo -n build/qnx/smb-piix4 -p 0x700 -w ./smb-piix4.pid --u 0 &
+PASS driver restarted (pid 286265378)
+$ smbus-tool -x read 0x50 0x00 13
+0x71 0x6e 0x78 0x2d 0x73 0x6d 0x62 0x75 0x73 0x20 0x65 0x32 0x65
+[rc=0]
+PASS persist after restart (0x50)
+$ smbus-tool -x read 0x51 0x40 8
+0x51 0x4e 0x58 0x00 0x7f 0x80 0xa5 0xff
+[rc=0]
+PASS persist after restart (0x51)
+
+## 6. errors are reported, not hidden
+$ smbus-tool read 0x30 0x00
+smbus-tool: read 0x30: Input/output error; NACK (no device acknowledged)
+[rc=1]
+PASS nack 0x30
+$ smbus-tool read 0x7f 0x00
+smbus-tool: bad address '0x7f' (0x03-0x77)
+[rc=2]
+PASS reserved address 0x7f refused (usage error)
+
+## 7. restore the original bytes
+$ smbus-tool write 0x50 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00
+wrote 13 byte(s) to 0x50 at 0x00
+[rc=0]
+$ smbus-tool write 0x51 0x40 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00
+wrote 8 byte(s) to 0x51 at 0x40
+[rc=0]
+$ smbus-tool -x read 0x50 0x00 13
+0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00
+[rc=0]
+$ smbus-tool -x read 0x51 0x40 8
+0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00
+[rc=0]
+PASS restore original EEPROM bytes
+
+## 8. stop (by recorded pid)
+$ sudo -n kill 286265378
+[rc=0]
+$ ls /dev/i2c0
+ls: /dev/i2c0: No such file or directory
+[rc=1]
+$ pidin | grep smb-piix4
+(no smb-piix4 running)
+PASS driver stopped, /dev/i2c0 removed
+
+RESULT: 14/14 steps passed
