@@ -40,7 +40,7 @@ class CoreBasics(unittest.TestCase):
         self.assertEqual(space.writes, [])
 
     def test_every_status_has_a_name(self):
-        for code in range(sc.SMB_ERR_NODEV, sc.SMB_OK + 1):
+        for code in range(sc.SMB_STATUS_MIN, sc.SMB_OK + 1):
             self.assertNotEqual(self.lib.smb_strerror(code), b"unknown status", code)
         self.assertEqual(self.lib.smb_strerror(-99), b"unknown status")
 

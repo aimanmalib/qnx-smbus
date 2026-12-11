@@ -20,7 +20,7 @@ test-lib: $(LIB)
 
 $(LIB): $(CORE_SRC) $(SIM_SRC) $(wildcard src/core/*.h) $(wildcard tests/sim/*.h)
 	@mkdir -p $(BUILD)
-	$(CC) $(CFLAGS) -Isrc/core -shared -o $@ $(CORE_SRC) $(SIM_SRC)
+	$(CC) $(CFLAGS) -Isrc/core -Itests/sim -shared -o $@ $(CORE_SRC) $(SIM_SRC)
 
 test: test-lib
 	python3 -m unittest discover -s tests -t . -v
