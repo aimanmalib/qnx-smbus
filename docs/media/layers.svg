@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="560" viewBox="0 0 800 560" role="img" aria-label="qnx-smbus layers: clients, the QNX I2C DDK resource manager, the QNX glue, the portable protocol core, and either the PIIX4 hardware or the register simulator">
+<title>qnx-smbus layers</title>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7a8896"/></marker>
+</defs>
+<rect width="800" height="560" rx="10" fill="#10151c"/>
+<g font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" fill="#d6dde4">
+<!-- 1 clients -->
+<rect x="40" y="24" width="720" height="62" rx="6" fill="#1a222c" stroke="#7a8896"/>
+<text x="60" y="49" font-weight="700">Clients</text>
+<text x="60" y="71" fill="#9aa8b5">smbus-tool, or any program: open("/dev/i2c0") + devctl DCMD_I2C_SEND / RECV / SENDRECV (hw/i2c.h)</text>
+<path d="M400 86v20" stroke="#7a8896" stroke-width="1.5" marker-end="url(#a)"/>
+<!-- 2 DDK -->
+<rect x="40" y="110" width="720" height="62" rx="6" fill="#1a222c" stroke="#7a8896" stroke-dasharray="5 4"/>
+<text x="60" y="135" font-weight="700">libi2c-master (QNX I2C Driver Development Kit)</text>
+<text x="740" y="135" fill="#7a8896" text-anchor="end">from QNX SDP 8.0, not in this repo</text>
+<text x="60" y="157" fill="#9aa8b5">main(), the resource manager behind /dev/i2c&lt;unit&gt;, generic options --u and --b</text>
+<path d="M400 172v20" stroke="#7a8896" stroke-width="1.5" marker-end="url(#a)"/>
+<!-- 3 glue -->
+<rect x="40" y="196" width="720" height="104" rx="6" fill="#1a222c" stroke="#e39b5b" stroke-width="1.5"/>
+<text x="60" y="221" font-weight="700" fill="#e39b5b">src/qnx/  QNX glue</text>
+<text x="60" y="244" fill="#9aa8b5">i2c_master_getfuncs(): init, fini, send, recv, xfer, abort, set_slave_addr,</text>
+<text x="60" y="262" fill="#9aa8b5">set_bus_speed, version_info, driver_info, bus_reset</text>
+<text x="60" y="284" fill="#9aa8b5">ThreadCtl(_NTO_TCTL_IO) · mmap_device_io, in8/out8 · PCI attach · procmgr_ability (-U)</text>
+<path d="M400 300v20" stroke="#7a8896" stroke-width="1.5" marker-end="url(#a)"/>
+<!-- 4 core -->
+<rect x="40" y="324" width="720" height="84" rx="6" fill="#1a222c" stroke="#7cc49a" stroke-width="1.5"/>
+<text x="60" y="349" font-weight="700" fill="#7cc49a">src/core/  SMBus protocol core (C11, no QNX headers)</text>
+<text x="60" y="372" fill="#9aa8b5">I2C to SMBus mapping · quick, byte, byte-data, word-data, block transactions</text>
+<text x="60" y="392" fill="#9aa8b5">bounded status polling · KILL recovery · one transaction at a time (mutex)</text>
+<!-- 5 split -->
+<text x="400" y="434" text-anchor="middle" fill="#d6dde4" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">struct smb_hw { in8, out8, delay_us }</text>
+<path d="M210 408v66" stroke="#7a8896" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M590 408v66" stroke="#7a8896" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="40" y="478" width="340" height="62" rx="6" fill="#1a222c" stroke="#e39b5b"/>
+<text x="60" y="503" font-weight="700">On QNX 8.0: PIIX4 SMBus ports</text>
+<text x="60" y="525" fill="#9aa8b5">0x700 on QEMU pc · EEPROMs at 0x50-0x57</text>
+<rect x="420" y="478" width="340" height="62" rx="6" fill="#1a222c" stroke="#7cc49a"/>
+<text x="440" y="503" font-weight="700">On the host: register simulator</text>
+<text x="440" y="525" fill="#9aa8b5">tests/sim/piix4_sim.c · unittest + ctypes</text>
+</g>
+</svg>

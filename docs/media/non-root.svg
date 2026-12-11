@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="923" height="512" viewBox="0 0 923 512" role="img" aria-label="smb-piix4 -U 1000:1000: driver runs without root">
+<title>smb-piix4 -U 1000:1000: driver runs without root</title>
+<rect width="923" height="512" rx="8" fill="#10151c"/>
+<path d="M0 8a8 8 0 0 1 8-8h907a8 8 0 0 1 8 8v22H0z" fill="#1a222c"/>
+<rect x="18" y="11" width="22" height="8" rx="1" fill="none" stroke="#e39b5b"/>
+<text x="50" y="19" fill="#7a8896" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">smb-piix4 -U 1000:1000: driver runs without root</text>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve" style="white-space:pre">
+<text x="18" y="57" fill="#e39b5b">$ sudo -n build/qnx/smb-piix4 -p 0x700 -w ./smb-piix4.pid -U 1000:1000 -v --u 0 &amp;</text>
+<text x="18" y="75" fill="#7cc49a">PASS driver start (pid 294064166, /dev/i2c0)</text>
+<text x="18" y="93" fill="#7a8896">--- driver log:</text>
+<text x="18" y="111" fill="#d6dde4">smb-piix4: found 8086:7113 at B0:D01:F3</text>
+<text x="18" y="129" fill="#d6dde4">smb-piix4: running as uid 1000 gid 1000; setuid(0) refused: Operation not permitted</text>
+<text x="18" y="147" fill="#d6dde4">smb-piix4: PIIX4 SMBus at port 0x700 ready</text>
+<text x="18" y="165" fill="#e39b5b">$ pidin -p 294064166 user</text>
+<text x="18" y="183" fill="#d6dde4">     pid name                                uid        gid       euid       egid       suid       sgid grouplist</text>
+<text x="18" y="201" fill="#d6dde4">294064166 build/qnx/smb-piix4                1000       1000       1000       1000       1000       1000</text>
+<text x="18" y="219" fill="#7a8896">[rc=0]</text>
+<text x="18" y="237" fill="#e39b5b">$ pidin -p 294064166 abilities</text>
+<text x="18" y="255" fill="#d6dde4">     pid name</text>
+<text x="18" y="273" fill="#d6dde4">294064166 build/qnx/smb-piix4</text>
+<text x="18" y="291" fill="#7a8896">     ... 84 more abilities not shown, each --L- (denied and locked)</text>
+<text x="18" y="309" fill="#d6dde4">              pathspace  RNL-</text>
+<text x="18" y="327" fill="#d6dde4">                     io  RNL-</text>
+<text x="18" y="345" fill="#d6dde4">         public_channel  RNL-</text>
+<text x="18" y="363" fill="#7a8896">[rc=0]</text>
+<text x="18" y="381" fill="#e39b5b">$ ls -l /dev/i2c0</text>
+<text x="18" y="399" fill="#d6dde4">crw-rw----  1 qnxuser qnxuser 0,   1 2026-12-11 22:46 /dev/i2c0</text>
+<text x="18" y="417" fill="#7a8896">[rc=0]</text>
+<text x="18" y="435" fill="#e39b5b">$ smbus-tool info</text>
+<text x="18" y="453" fill="#d6dde4">/dev/i2c0: speed_mode 0x1 (standard), addr_mode 0x2 (7-bit), caps 0x1 (force-stop)</text>
+<text x="18" y="471" fill="#7a8896">[rc=0]</text>
+<text x="18" y="489" fill="#7cc49a">PASS non-root (driver uid 1000, root not regainable, client without sudo)</text>
+</g>
+</svg>

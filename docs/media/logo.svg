@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112" role="img" aria-label="qnx-smbus logo">
+<title>qnx-smbus</title>
+<rect width="112" height="112" rx="20" fill="#10151c"/>
+<g stroke="#e39b5b" stroke-width="3" stroke-linecap="round">
+<path d="M14 38h84M14 52h84" opacity="0.55"/>
+<path d="M40 38v14M56 38v14M72 38v14"/>
+</g>
+<rect x="30" y="62" width="52" height="32" rx="4" fill="#1a222c" stroke="#d6dde4" stroke-width="2.5"/>
+<g stroke="#d6dde4" stroke-width="2.5" stroke-linecap="round">
+<path d="M40 62v-10M56 62v-10M72 62v-10"/>
+<path d="M40 94v6M56 94v6M72 94v6"/>
+</g>
+<circle cx="38" cy="70" r="2.5" fill="#7cc49a"/>
+<text x="56" y="84" fill="#d6dde4" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" text-anchor="middle">0x50</text>
+</svg>

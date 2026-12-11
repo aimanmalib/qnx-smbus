@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="671" height="440" viewBox="0 0 671 440" role="img" aria-label="SIGKILL the driver mid-loop, restart, same data">
+<title>SIGKILL the driver mid-loop, restart, same data</title>
+<rect width="671" height="440" rx="8" fill="#10151c"/>
+<path d="M0 8a8 8 0 0 1 8-8h655a8 8 0 0 1 8 8v22H0z" fill="#1a222c"/>
+<rect x="18" y="11" width="22" height="8" rx="1" fill="none" stroke="#e39b5b"/>
+<text x="50" y="19" fill="#7a8896" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">SIGKILL the driver mid-loop, restart, same data</text>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve" style="white-space:pre">
+<text x="18" y="57" fill="#e39b5b">$ smbus-tool loop 0x50 0x00 16 0 &gt; loop-a.out &amp;</text>
+<text x="18" y="75" fill="#e39b5b">$ kill -9 294064166</text>
+<text x="18" y="93" fill="#7a8896">[rc=0]</text>
+<text x="18" y="111" fill="#7a8896">--- loop-a.out:</text>
+<text x="18" y="129" fill="#d6dde4">loop 0x50 at 0x00: 16 byte(s) per read, reference taken</text>
+<text x="18" y="147" fill="#e07a6c">smbus-tool: read 0x50: No such process</text>
+<text x="18" y="165" fill="#e07a6c">loop 0x50: stopped by an error after 187 read(s), 0 mismatch(es)</text>
+<text x="18" y="183" fill="#7a8896">[client rc=1]</text>
+<text x="18" y="201" fill="#e39b5b">$ ls /dev/i2c0</text>
+<text x="18" y="219" fill="#e07a6c">ls: /dev/i2c0: No such file or directory</text>
+<text x="18" y="237" fill="#7a8896">[rc=1]</text>
+<text x="18" y="255" fill="#7cc49a">PASS driver-kill (client ended with an error, no hang)</text>
+<text x="18" y="273" fill="#e39b5b">$ sudo -n build/qnx/smb-piix4 -p 0x700 -w ./smb-piix4.pid -U 1000:1000 -v --u 0 &amp;</text>
+<text x="18" y="291" fill="#e39b5b">$ smbus-tool -x read 0x50 0x00 16</text>
+<text x="18" y="309" fill="#d6dde4">0x71 0x6e 0x78 0x2d 0x73 0x6d 0x62 0x75 0x73 0x20 0x41 0x20 0x30 0x78 0x35 0x30</text>
+<text x="18" y="327" fill="#7a8896">[rc=0]</text>
+<text x="18" y="345" fill="#e39b5b">$ smbus-tool loop 0x51 0x00 16 200</text>
+<text x="18" y="363" fill="#d6dde4">loop 0x51 at 0x00: 16 byte(s) per read, reference taken</text>
+<text x="18" y="381" fill="#d6dde4">loop 0x51: finished after 200 read(s), 0 mismatch(es)</text>
+<text x="18" y="399" fill="#7a8896">[rc=0]</text>
+<text x="18" y="417" fill="#7cc49a">PASS driver restarted (pid 294400034); clients served the same data</text>
+</g>
+</svg>

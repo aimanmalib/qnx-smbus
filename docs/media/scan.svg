@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="514" height="296" viewBox="0 0 514 296" role="img" aria-label="smbus-tool scan on QNX 8.0 (QEMU pc, PIIX4 SMBus)">
+<title>smbus-tool scan on QNX 8.0 (QEMU pc, PIIX4 SMBus)</title>
+<rect width="514" height="296" rx="8" fill="#10151c"/>
+<path d="M0 8a8 8 0 0 1 8-8h498a8 8 0 0 1 8 8v22H0z" fill="#1a222c"/>
+<rect x="18" y="11" width="22" height="8" rx="1" fill="none" stroke="#e39b5b"/>
+<text x="50" y="19" fill="#7a8896" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">smbus-tool scan on QNX 8.0 (QEMU pc, PIIX4 SMBus)</text>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" xml:space="preserve" style="white-space:pre">
+<text x="18" y="57" fill="#e39b5b">$ smbus-tool scan</text>
+<text x="18" y="75" fill="#d6dde4">      0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f</text>
+<text x="18" y="93" fill="#d6dde4">00:          -- -- -- -- -- -- -- -- -- -- -- -- --</text>
+<text x="18" y="111" fill="#d6dde4">10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --</text>
+<text x="18" y="129" fill="#d6dde4">20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --</text>
+<text x="18" y="147" fill="#d6dde4">30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --</text>
+<text x="18" y="165" fill="#d6dde4">40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --</text>
+<text x="18" y="183" fill="#d6dde4">50: 50 51 52 53 54 55 56 57 -- -- -- -- -- -- -- --</text>
+<text x="18" y="201" fill="#d6dde4">60: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --</text>
+<text x="18" y="219" fill="#d6dde4">70: -- -- -- -- -- -- -- --</text>
+<text x="18" y="237" fill="#d6dde4">found 8 device(s): 0x50 0x51 0x52 0x53 0x54 0x55 0x56 0x57</text>
+<text x="18" y="255" fill="#7a8896">[rc=0]</text>
+<text x="18" y="273" fill="#7cc49a">PASS scan 8 devices (0x50 0x51 0x52 0x53 0x54 0x55 0x56 0x57)</text>
+</g>
+</svg>
