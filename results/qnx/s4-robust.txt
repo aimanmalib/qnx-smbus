@@ -1,0 +1,201 @@
+# qnx-smbus robustness (smb-piix4 + smbus-tool)
+target: qnx-target (QNX 8.0.0 x86pc)
+source: 2b90cea
+client user: qnxuser (1000:1000)
+fingerprint (cksum):
+2503577948 255888 build/qnx/smb-piix4
+3688433762 23296 build/qnx/smbus-tool
+
+## 1. start as root, then run as 1000:1000
+$ sudo -n build/qnx/smb-piix4 -p 0x700 -w ./smb-piix4.pid -U 1000:1000 -v --u 0 &
+PASS driver start (pid 294064166, /dev/i2c0)
+--- driver log:
+smb-piix4: found 8086:7113 at B0:D01:F3
+smb-piix4: running as uid 1000 gid 1000; setuid(0) refused: Operation not permitted
+smb-piix4: PIIX4 SMBus at port 0x700 ready
+$ pidin -p 294064166 user
+     pid name                                uid        gid       euid       egid       suid       sgid grouplist                               
+294064166 build/qnx/smb-piix4                1000       1000       1000       1000       1000       1000 
+[rc=0]
+$ pidin -p 294064166 abilities
+     pid name                         
+294064166 build/qnx/smb-piix4          
+           spawn_setuid  --L-
+           spawn_setgid  --L-
+                 setuid  --L-
+                 setgid  --L-
+                  getid  --L-
+              pathspace  RNL-
+                 reboot  --L-
+                cpumode  --L-
+               runstate  --L-
+                confset  --L-
+              rsrcdbmgr  --L-
+                session  --L-
+                  umask  --L-
+                  event  --L-
+                 rlimit  --L-
+                mem_add  --L-
+               mem_phys  --L-
+            mem_special  --L-
+             mem_global  --L-
+               mem_peer  --L-
+               mem_lock  --L-
+                  spawn  --L-
+                   fork  --L-
+              prot_exec  --L-
+                   wait  --L-
+              msg_queue  --L-
+               clockset  --L-
+                 dumper  --L-
+              interrupt  --L-
+                     io  RNL-
+                  trace  --L-
+               priority  --L-
+             connection  --L-
+               schedule  --L-
+                 signal  --L-
+                  timer  --L-
+                   pgrp  --L-
+              map_fixed  --L-
+             path_trust  --L-
+                   swap  --L-
+            rconstraint  --L-
+           child_newapp  --L-
+         public_channel  RNL-
+               aps_root  --L-
+            able_create  --L-
+         runstate_burst  --L-
+default_timer_tolerance  --L-
+         xprocess_query  --L-
+                 chroot  --L-
+                  power  --L-
+    prot_write_and_exec  --L-
+                srandom  --L-
+                    hyp  --L-
+            rlimit_peer  --L-
+        channel_connect  --L-
+             mac_policy  --L-
+              settypeid  --L-
+              able_priv  --L-
+          xprocess_able  --L-
+         xprocess_debug  --L-
+      xprocess_mem_read  --L-
+  high_resolution_timer  --L-
+         untrusted_exec  --L-
+         server_monitor  --L-
+           sigev_thread  --L-
+                privreg  --L-
+               mountifs  --L-
+       container_create  --L-
+      container_destroy  --L-
+        container_query  --L-
+         setcontainerid  --L-
+           iofunc/chown  --L-
+            iofunc/read  --L-
+             iofunc/dup  --L-
+            iofunc/exec  --L-
+          vfs/mount-blk  --L-
+            vfs/pregrow  --L-
+            vfs/relearn  --L-
+        vfs/stats-clear  --L-
+         vfs/fs-control  --L-
+       network/privport  --L-
+      network/rawsocket  --L-
+      network/reuseport  --L-
+          network/ipsec  --L-
+          network/admin  --L-
+       network/jailroot  --L-
+                    eol  --L-
+[rc=0]
+$ ls -l /dev/i2c0
+crw-rw----  1 qnxuser qnxuser 0,   1 2026-12-11 22:46 /dev/i2c0
+[rc=0]
+$ smbus-tool info
+/dev/i2c0: speed_mode 0x1 (standard), addr_mode 0x2 (7-bit), caps 0x1 (force-stop)
+[rc=0]
+PASS non-root (driver uid 1000, root not regainable, client without sudo)
+
+## 2. two clients at once
+$ smbus-tool -x read 0x50 0x00 16
+0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00
+[rc=0]
+$ smbus-tool -x read 0x51 0x00 16
+0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00
+[rc=0]
+$ smbus-tool write 0x50 0x00 -s qnx-smbus A 0x50
+wrote 16 byte(s) to 0x50 at 0x00
+[rc=0]
+$ smbus-tool write 0x51 0x00 -s qnx-smbus B 0x51
+wrote 16 byte(s) to 0x51 at 0x00
+[rc=0]
+PASS distinct data on 0x50 and 0x51
+$ smbus-tool loop 0x50 0x00 16 200 > loop-a.out &
+$ smbus-tool loop 0x51 0x00 16 200 > loop-b.out &
+--- loop-a.out:
+loop 0x50 at 0x00: 16 byte(s) per read, reference taken
+loop 0x50: finished after 200 read(s), 0 mismatch(es)
+--- loop-b.out:
+loop 0x51 at 0x00: 16 byte(s) per read, reference taken
+loop 0x51: finished after 200 read(s), 0 mismatch(es)
+PASS two-clients (200 reads each, no mixed data)
+
+## 3. kill a client in the middle of its loop
+$ smbus-tool loop 0x50 0x00 16 0 > loop-a.out &
+$ kill -9 294232098
+[rc=0]
+$ smbus-tool loop 0x51 0x00 16 200
+loop 0x51 at 0x00: 16 byte(s) per read, reference taken
+loop 0x51: finished after 200 read(s), 0 mismatch(es)
+[rc=0]
+PASS client-kill (driver pid 294064166 still serving)
+
+## 4. kill the driver (SIGKILL) while a client is looping
+$ smbus-tool loop 0x50 0x00 16 0 > loop-a.out &
+$ kill -9 294064166
+[rc=0]
+--- loop-a.out:
+loop 0x50 at 0x00: 16 byte(s) per read, reference taken
+smbus-tool: read 0x50: No such process
+loop 0x50: stopped by an error after 187 read(s), 0 mismatch(es)
+[client rc=1]
+$ ls /dev/i2c0
+ls: /dev/i2c0: No such file or directory
+[rc=1]
+PASS driver-kill (client ended with an error, no hang)
+$ sudo -n build/qnx/smb-piix4 -p 0x700 -w ./smb-piix4.pid -U 1000:1000 -v --u 0 &
+$ smbus-tool -x read 0x50 0x00 16
+0x71 0x6e 0x78 0x2d 0x73 0x6d 0x62 0x75 0x73 0x20 0x41 0x20 0x30 0x78 0x35 0x30
+[rc=0]
+$ smbus-tool loop 0x51 0x00 16 200
+loop 0x51 at 0x00: 16 byte(s) per read, reference taken
+loop 0x51: finished after 200 read(s), 0 mismatch(es)
+[rc=0]
+PASS driver restarted (pid 294400034); clients served the same data
+
+## 5. restore the original bytes
+$ smbus-tool write 0x50 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00
+wrote 16 byte(s) to 0x50 at 0x00
+[rc=0]
+$ smbus-tool write 0x51 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00
+wrote 16 byte(s) to 0x51 at 0x00
+[rc=0]
+$ smbus-tool -x read 0x50 0x00 16
+0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00
+[rc=0]
+$ smbus-tool -x read 0x51 0x00 16
+0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00
+[rc=0]
+PASS restore original EEPROM bytes
+
+## 6. stop (by recorded pid)
+$ sudo -n kill 294400034
+[rc=0]
+$ ls /dev/i2c0
+ls: /dev/i2c0: No such file or directory
+[rc=1]
+$ pidin | grep smb-piix4
+(no smb-piix4 running)
+PASS driver stopped, /dev/i2c0 removed
+
+RESULT: 9/9 steps passed
