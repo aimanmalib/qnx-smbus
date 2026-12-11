@@ -13,6 +13,17 @@ Start one driver and the stock QNX 8.0 QEMU image gets a working `/dev/i2c0`: 8 
 
 <p align="center"><img src="docs/media/scan.svg" width="720" alt="Terminal output of smbus-tool scan on QNX 8.0: a 0x03 to 0x77 address table with devices at 0x50 to 0x57, and a PASS line"></p>
 
+## Judges in 2 minutes
+
+1. **See it on QNX.** Open [`results/qnx/s3-e2e.txt`](results/qnx/s3-e2e.txt) and
+   [`results/qnx/s4-robust.txt`](results/qnx/s4-robust.txt): recorded runs on QNX 8.0, each starting with the
+   target's `uname` line and the commit it was built from, each step ending in a `PASS` line.
+2. **Run the tests without QNX** on any Linux machine with `gcc`, `make` and Python 3:
+   `git clone https://github.com/aimanmalib/qnx-smbus && cd qnx-smbus && bash scripts/gerbang-ujian.sh`
+3. **Read the driver.** The whole DDK glue is one file, [`src/qnx/smb_piix4.c`](src/qnx/smb_piix4.c); the
+   [tutorial](docs/tutorial.md) walks through it.
+4. **Run it yourself** on the QNX quick-start QEMU image: [Build and run](#build-and-run).
+
 ## Why
 
 Every QEMU `pc` machine, including the one behind the QNX 8.0 quick-start image, contains an Intel PIIX4

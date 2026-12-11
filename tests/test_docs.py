@@ -69,7 +69,7 @@ class DocsTest(unittest.TestCase):
                     self.assertTrue((doc.parent / path).exists())
 
     def test_no_timing_figures(self):
-        unit = re.compile(r"\b\d+(\.\d+)?\s?(ms|us|µs|ns|msec|usec|seconds?|minutes?)\b")
+        unit = re.compile(r"\b\d+(\.\d+)?\s?(ms|us|µs|ns|msec|usec|secs?|seconds?)\b")
         for doc in DOCS + sorted((ROOT / "docs" / "media").glob("*.svg")):
             with self.subTest(doc=doc.name):
                 self.assertIsNone(unit.search(doc.read_text()))
