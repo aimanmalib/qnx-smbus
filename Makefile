@@ -12,7 +12,7 @@ CORE_SRC := $(wildcard src/core/*.c)
 SIM_SRC  := $(wildcard tests/sim/*.c)
 LIB      := $(BUILD)/libsmbcore.so
 
-.PHONY: all test-lib test clean
+.PHONY: all test-lib test gallery clean
 
 all: test-lib
 
@@ -24,6 +24,10 @@ $(LIB): $(CORE_SRC) $(SIM_SRC) $(wildcard src/core/*.h) $(wildcard tests/sim/*.h
 
 test: test-lib
 	python3 -m unittest discover -s tests -t . -v
+
+# Devpost gallery PNGs (needs Playwright with Chromium); tests use --html-only and --check
+gallery:
+	python3 scripts/gallery.py
 
 clean:
 	rm -rf build

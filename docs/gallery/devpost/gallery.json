@@ -1,0 +1,188 @@
+{
+ "_note": "The image gallery of the submission form: 3:2 at 1500 x 1000, in upload order; the first card is also the thumbnail. A terminal card shows the lines of 'log' matched by 'pick', in order, each after the previous match ('after' sets the start). The form cut captions over caption_max characters.",
+ "size": [
+  1500,
+  1000
+ ],
+ "out": "docs/gallery/devpost",
+ "logo": "docs/media/logo.svg",
+ "caption_max": 119,
+ "file_max": 5242880,
+ "term_px": 24,
+ "cards": [
+  {
+   "id": "1-scan",
+   "kind": "terminal",
+   "title": "qnx-smbus: an SMBus driver for QNX 8.0",
+   "caption": "smbus-tool scan on QNX 8.0 through my smb-piix4 driver: 8 EEPROMs answer at 0x50 to 0x57 on the PIIX4 SMBus.",
+   "log": "results/qnx/s3-e2e.txt",
+   "after": "^## 2\\. scan",
+   "term_px": 28,
+   "pick": [
+    "^\\$ smbus-tool scan",
+    "^ +0  1  2",
+    "^00:",
+    "^10:",
+    "^20:",
+    "^30:",
+    "^40:",
+    "^50:",
+    "^60:",
+    "^70:",
+    "^found 8 device",
+    "^\\[rc=0\\]",
+    "^PASS scan 8 devices",
+    "^RESULT: "
+   ]
+  },
+  {
+   "id": "2-layers",
+   "kind": "figure",
+   "title": "How it is layered",
+   "caption": "A portable protocol core, one QNX glue file on the I2C Driver Development Kit, and any client of /dev/i2c0.",
+   "figure": "docs/media/layers.svg"
+  },
+  {
+   "id": "3-first-light",
+   "kind": "terminal",
+   "title": "First light on a stock QNX 8.0 image",
+   "caption": "PCI 8086:7113 is there but /dev/i2c0 is not. I start smb-piix4, the node appears and DDK devctl calls work.",
+   "log": "results/qnx/s2-first-light.txt",
+   "pick": [
+    "^## PCI function",
+    "^\\tvid/did: 8086/7113",
+    "^## before the driver",
+    "^\\$ ls /dev/i2c0",
+    "^ls: /dev/i2c0: No such",
+    "^smb-piix4: found 8086:7113",
+    "^smb-piix4: PIIX4 SMBus at port",
+    "^## devctl",
+    "^\\$ sudo -n build/qnx/i2c-probe -d /dev/i2c0 -a 0x50",
+    "DCMD_I2C_DRIVER_INFO",
+    "DCMD_I2C_SENDRECV addr 0x50",
+    "^\\[rc=0\\]",
+    "^## driver log",
+    "xfer addr 0x30 len 2: no acknowledge"
+   ]
+  },
+  {
+   "id": "4-write-persist",
+   "kind": "terminal",
+   "title": "Written, read back, kept across a restart",
+   "caption": "I write a string and an 8-byte file to two EEPROMs, read them back, restart the driver: the bytes are still there.",
+   "log": "results/qnx/s3-e2e.txt",
+   "after": "^## 3\\.",
+   "pick": [
+    "^\\$ smbus-tool write 0x50 0x00 -s",
+    "^wrote 13 byte",
+    "^\\[rc=0\\]",
+    "^PASS write",
+    "^PASS read back",
+    "^\\$ smbus-tool eeprom-write",
+    "^eeprom-write 0x51",
+    "^PASS driver restarted",
+    "^\\$ smbus-tool -x read 0x50 0x00 13",
+    "^0x71 0x6e",
+    "^\\[rc=0\\]",
+    "^PASS persist after restart \\(0x50\\)",
+    "^\\$ smbus-tool -x read 0x51 0x40 8",
+    "^0x51 0x4e",
+    "^\\[rc=0\\]",
+    "^PASS persist after restart \\(0x51\\)"
+   ],
+   "term_px": 23
+  },
+  {
+   "id": "5-errors",
+   "kind": "terminal",
+   "title": "Errors are reported, not hidden",
+   "caption": "No device at 0x30 gives a NACK error, and the reserved address 0x7f is refused before it reaches the bus.",
+   "log": "results/qnx/s3-e2e.txt",
+   "after": "^## 6\\.",
+   "term_px": 29,
+   "pick": [
+    "^## 6\\.",
+    "^\\$ smbus-tool read 0x30",
+    "^smbus-tool: read 0x30",
+    "^\\[rc=1\\]",
+    "^PASS nack 0x30",
+    "^\\$ smbus-tool read 0x7f",
+    "^smbus-tool: bad address",
+    "^\\[rc=2\\]",
+    "^PASS reserved address 0x7f",
+    "^RESULT: "
+   ]
+  },
+  {
+   "id": "6-non-root",
+   "kind": "terminal",
+   "title": "The driver runs without root",
+   "caption": "The driver starts as root, then runs as uid 1000. Only io, pathspace and public_channel stay; setuid(0) is refused.",
+   "log": "results/qnx/s4-robust.txt",
+   "after": "^## 1\\.",
+   "pick": [
+    "^\\$ sudo -n build/qnx/smb-piix4",
+    "^smb-piix4: running as uid 1000",
+    "^\\$ pidin -p \\d+ abilities",
+    "^ +setuid ",
+    "^ +setgid ",
+    "^ +pathspace ",
+    "^ +io ",
+    "^ +public_channel ",
+    "^\\$ smbus-tool info",
+    "^/dev/i2c0: speed_mode",
+    "^\\[rc=0\\]",
+    "^PASS non-root"
+   ]
+  },
+  {
+   "id": "7-two-clients",
+   "kind": "terminal",
+   "title": "Two clients at once",
+   "caption": "Two clients loop on two EEPROMs at the same time: 200 reads each, 0 mismatches. Killing one leaves the driver serving.",
+   "log": "results/qnx/s4-robust.txt",
+   "after": "^## 2\\.",
+   "pick": [
+    "^PASS distinct data",
+    "^\\$ smbus-tool loop 0x50 0x00 16 200",
+    "^\\$ smbus-tool loop 0x51 0x00 16 200",
+    "^--- loop-a.out",
+    "^loop 0x50 at",
+    "^loop 0x50: finished",
+    "^--- loop-b.out",
+    "^loop 0x51 at",
+    "^loop 0x51: finished",
+    "^PASS two-clients",
+    "^## 3\\.",
+    "^\\$ smbus-tool loop 0x50 0x00 16 0 ",
+    "^\\$ kill -9",
+    "^PASS client-kill"
+   ]
+  },
+  {
+   "id": "8-driver-kill",
+   "kind": "terminal",
+   "title": "Kill the driver, start it again",
+   "caption": "I SIGKILL the driver while a client loops: the client ends with an error, no hang. Restarted, it serves the same data.",
+   "log": "results/qnx/s4-robust.txt",
+   "after": "^## 4\\.",
+   "pick": [
+    "^\\$ smbus-tool loop 0x50",
+    "^\\$ kill -9",
+    "^\\[rc=0\\]",
+    "^--- loop-a.out",
+    "^loop 0x50 at",
+    "^smbus-tool: read 0x50: No such process",
+    "^loop 0x50: stopped by an error",
+    "^\\[client rc=1\\]",
+    "^PASS driver-kill",
+    "^\\$ sudo -n build/qnx/smb-piix4",
+    "^\\$ smbus-tool -x read 0x50 0x00 16",
+    "^0x71 0x6e",
+    "^\\[rc=0\\]",
+    "^PASS driver restarted",
+    "^RESULT: "
+   ]
+  }
+ ]
+}
