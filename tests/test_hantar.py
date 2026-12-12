@@ -49,5 +49,62 @@ class VideoRecord(unittest.TestCase):
         self.assertIn("/video/garis.json", lines)
 
 
+HANTAR = ROOT / "docs" / "hantar" / "HANTAR.md"
+FIELDS = ("## Project name", "## Tagline", "## Category", "## Links", "## About the project",
+          "## Built with", "## Build and run", "## How it meets the main technology requirement")
+
+
+def runs_text():
+    return "".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "results" / "qnx").glob("*.txt")))
+
+
+class SubmissionText(unittest.TestCase):
+    def setUp(self):
+        self.text = HANTAR.read_text(encoding="utf-8")
+
+    def test_has_every_form_field_and_the_category(self):
+        for field in FIELDS:
+            self.assertIn(field, self.text)
+        self.assertIn("Low-level Software", self.text)
+        self.assertEqual(self.text.count("<!-- huraian mula -->"), 1)
+        self.assertEqual(self.text.count("<!-- huraian akhir -->"), 1)
+
+    def test_step_counts_match_result_files(self):
+        for name in ("s3-e2e.txt", "s4-robust.txt"):
+            run = (ROOT / "results" / "qnx" / name).read_text(encoding="utf-8")
+            passed = len(re.findall(r"^PASS ", run, re.M))
+            self.assertIn(f"RESULT: {passed}/{passed} steps passed", run)
+            self.assertIn(f"{passed}/{passed} steps passed", self.text)
+        claimed = set(re.findall(r"(\d+)/\1 (?:end-to-end |robustness )?steps passed", self.text))
+        actual = {str(len(re.findall(r"^PASS ", (ROOT / "results" / "qnx" / n).read_text(encoding="utf-8"), re.M)))
+                  for n in ("s3-e2e.txt", "s4-robust.txt")}
+        self.assertEqual(claimed, actual)
+
+    def test_repo_links_and_named_files_exist(self):
+        for rel in re.findall(re.escape(REPO) + r"/(?:blob|tree)/main/(\S+)", self.text):
+            self.assertTrue((ROOT / rel).exists(), rel)
+        named = set(re.findall(r"\b((?:src|tools|scripts|docs|results)/[\w./-]+\w)", self.text))
+        self.assertTrue(named)
+        for rel in named:
+            self.assertTrue((ROOT / rel).exists(), rel)
+
+    def test_qnx_calls_named_are_in_the_source(self):
+        src = "".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "src" / "qnx").glob("*.c")))
+        for call in ("i2c_master_getfuncs", "ThreadCtl(_NTO_TCTL_IO", "mmap_device_io", "nanospin_ns",
+                     "pci_device_find", "pci_device_attach", "procmgr_ability", "PROCMGR_AID_PUBLIC_CHANNEL"):
+            self.assertIn(call, self.text)
+            self.assertIn(call, src)
+
+    def test_claims_trace_to_recorded_runs(self):
+        runs = runs_text()
+        for fact in ("target: qnx-target (QNX 8.0.0 x86pc)", "uid 1000", "no device acknowledged", "/dev/i2c0"):
+            self.assertIn(fact, self.text)
+            self.assertIn(fact, runs)
+
+    def test_no_timing_figures_or_private_names(self):
+        self.assertIsNone(TIMING.search(self.text))
+        self.assertNotRegex(self.text, r"(?i)/home/|makmal|claude|anthropic|\bAI\b|\bLLM\b|\bGPT")
+
+
 if __name__ == "__main__":
     unittest.main()
