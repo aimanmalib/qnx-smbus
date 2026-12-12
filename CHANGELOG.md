@@ -8,4 +8,6 @@
   abilities.
 - `smbus-tool`: `info`, `scan`, `read`, `write`, `dump`, `eeprom-write`, `loop`, `bus-reset`.
 - Host tests: portable protocol core against a PIIX4 register simulator, including a threaded test.
+- Submission gallery: eight 3:2 PNGs from the recorded runs (`docs/gallery/devpost/`) and the form sheet
+  `docs/hantar/BORANG.md` with their captions.
 - Recorded runs on QNX 8.0 in `results/qnx/`; README, tutorial and layer diagram.
