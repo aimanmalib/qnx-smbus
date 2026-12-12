@@ -1,0 +1,115 @@
+{
+ "_nota": "Demo video values that change without touching code: length, where each spoken line starts (s), caption size, the words on screen ({{key}} in index.tmpl) and how the terminal take is placed (take: idle cap, speed, media start, film start). The e_* times and take_len are written by video/cast_events.py from the recorded take; do not edit them by hand. Rebuild with the private video tool (not part of this repo) after a change.",
+ "tempoh": 134.4,
+ "sari": {
+  "maks_perkataan": 8,
+  "tanpa": [
+   "tutup"
+  ]
+ },
+ "suara": [
+  {
+   "id": "kait",
+   "mula": 0.5
+  },
+  {
+   "id": "apa",
+   "mula": 14.6
+  },
+  {
+   "id": "pci",
+   "mula": 29.6
+  },
+  {
+   "id": "start",
+   "mula": 41.6
+  },
+  {
+   "id": "scan",
+   "mula": 52.3
+  },
+  {
+   "id": "write",
+   "mula": 62.0
+  },
+  {
+   "id": "user",
+   "mula": 72.0
+  },
+  {
+   "id": "kill",
+   "mula": 81.0
+  },
+  {
+   "id": "back",
+   "mula": 97.0
+  },
+  {
+   "id": "nack",
+   "mula": 104.0
+  },
+  {
+   "id": "core",
+   "mula": 108.9
+  },
+  {
+   "id": "tutup",
+   "mula": 123.0
+  }
+ ],
+ "teks": {
+  "tajuk": "qnx-smbus",
+  "slogan": "An SMBus driver for QNX 8.0, built with the QNX I2C driver kit.",
+  "kait_a": "QNX 8.0 finds the SMBus controller.",
+  "kait_b": "Nothing can talk to it: there is no /dev/i2c*.",
+  "pci_id": "PCI 8086:7113",
+  "chip": "PIIX4",
+  "l1": "your program",
+  "l1n": "devctl() on /dev/i2c0",
+  "l2": "libi2c-master",
+  "l2n": "QNX I2C driver kit: resource manager, devctl decoding",
+  "l3": "smb-piix4",
+  "l3n": "src/qnx: fills the driver kit's function table, maps the ports, drops root",
+  "l4": "SMBus core",
+  "l4n": "src/core: quick, byte, word and block transfers, error mapping, recovery",
+  "l5": "PIIX4 SMBus ports",
+  "l5n": "16 I/O ports from 0x700 on QEMU pc",
+  "rec": "Recorded run, QNX 8.0 in QEMU",
+  "core_a": "One protocol core, two ways to reach the registers.",
+  "core_q": "On QNX",
+  "core_qn": "in8 / out8 on the PIIX4 I/O ports",
+  "core_l": "In CI on Linux",
+  "core_ln": "a model of the PIIX4 registers (tests/sim/piix4_sim.c)",
+  "core_f": "src/core has no QNX headers. CI runs its tests on Linux for every push to main and every pull request.",
+  "url": "github.com/aimanmalib/qnx-smbus",
+  "tutorial": "Tutorial: docs/tutorial.md",
+  "lesen": "Apache-2.0. The QNX SDP is not included.",
+  "kredit": "Recorded on a QNX 8.0 quick-start target in QEMU. QNX is a trademark of BlackBerry Limited.",
+  "label_ai": "",
+  "e_pci": "34.32",
+  "e_nodev": "37.81",
+  "e_start": "41.59",
+  "e_up": "49.84",
+  "e_scan": "54.26",
+  "e_write": "61.92",
+  "e_read": "67.11",
+  "e_user": "74.13",
+  "e_kill": "77.10",
+  "e_gone": "83.90",
+  "e_restart": "89.19",
+  "e_back": "100.98",
+  "e_nack": "106.72",
+  "take_len": "79.33",
+  "core_at": "108.4",
+  "run_len": "79.8",
+  "end_at": "122.4",
+  "end_len": "12",
+  "media_start": "4"
+ },
+ "take": {
+  "idle": 1.2,
+  "speed": 1.0,
+  "media_start": 4.0,
+  "t0": 28.6
+ }
+}

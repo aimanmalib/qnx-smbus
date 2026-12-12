@@ -1,0 +1,65 @@
+{
+ "_nota": "Spoken lines of the demo video. sari = caption on screen, baca = text read aloud (spelled-out names and numbers). Every claim traces to a committed file: results/qnx/*.txt (the runs on QNX 8.0), docs/decisions/0003 (PCI check, -p port), 0005 (abilities), .github/workflows/ci.yml, tests/. No timing figure from the target is spoken or shown.",
+ "baris": [
+  {
+   "id": "kait",
+   "sari": "Every QEMU PC has an Intel PIIX4 SMBus controller, with eight small EEPROMs on the bus. QNX 8.0 sees the chip, but there is no I2C device for it.",
+   "baca": "Every Q E M U P C has an Intel P I I X 4 S M Bus controller, with eight small E E PROMs on the bus. Q N X eight point oh sees the chip, but there is no I squared C device for it."
+  },
+  {
+   "id": "apa",
+   "sari": "qnx-smbus is a driver for that controller, built on the QNX I2C driver kit, plus a client tool. Programs use /dev/i2c0 with the standard I2C devctl calls.",
+   "baca": "Q N X S M Bus is a driver for that controller, built on the Q N X I squared C driver kit, plus a client tool. Programs use dev, I squared C zero, with the standard I squared C dev control calls."
+  },
+  {
+   "id": "pci",
+   "sari": "This is a real run on a QNX 8.0 target. The PCI server lists the controller, and there is no I2C device yet.",
+   "baca": "This is a real run on a Q N X eight point oh target. The P C I server lists the controller, and there is no I squared C device yet."
+  },
+  {
+   "id": "start",
+   "sari": "Start the driver. It checks the PCI device, maps its sixteen I/O ports, then gives up root. /dev/i2c0 appears.",
+   "baca": "Start the driver. It checks the P C I device, maps its sixteen I O ports, then gives up root. Dev, I squared C zero, appears."
+  },
+  {
+   "id": "scan",
+   "sari": "A scan reads one byte at every address. Eight devices answer, 0x50 to 0x57: the EEPROMs QEMU puts on the bus.",
+   "baca": "A scan reads one byte at every address. Eight devices answer, hex fifty to hex fifty-seven: the E E PROMs Q E M U puts on the bus."
+  },
+  {
+   "id": "write",
+   "sari": "Write a string to the first EEPROM, then read it back.",
+   "baca": "Write a string to the first E E PROM, then read it back."
+  },
+  {
+   "id": "user",
+   "sari": "The driver runs as user 1000, not root. It kept only the abilities it needs: I/O ports, its path name and a public channel.",
+   "baca": "The driver runs as user one thousand, not root. It kept only the abilities it needs: I O ports, its path name, and a public channel."
+  },
+  {
+   "id": "kill",
+   "sari": "Now kill it hard. The device goes away.",
+   "baca": "Now kill it hard. The device goes away."
+  },
+  {
+   "id": "back",
+   "sari": "Start it again, and the bytes are still there: they live in the EEPROM, not in the driver.",
+   "baca": "Start it again, and the bytes are still there: they live in the E E PROM, not in the driver."
+  },
+  {
+   "id": "nack",
+   "sari": "An address where nothing answers gives a clear error: no device acknowledged.",
+   "baca": "An address where nothing answers gives a clear error: no device acknowledged."
+  },
+  {
+   "id": "core",
+   "sari": "The SMBus protocol code has no QNX headers. CI tests it on Linux against a model of the PIIX4 registers on every push. A thin QNX layer connects it to the driver kit.",
+   "baca": "The S M Bus protocol code has no Q N X headers. C I tests it on Linux against a model of the P I I X 4 registers, on every push. A thin QNX layer connects it to the driver kit."
+  },
+  {
+   "id": "tutup",
+   "sari": "qnx-smbus. Apache 2.0. The tutorial walks you through writing an SMBus driver with the QNX I2C driver kit.",
+   "baca": "Q N X S M Bus. Apache two point oh. The tutorial walks you through writing an S M Bus driver with the Q N X I squared C driver kit."
+  }
+ ]
+}

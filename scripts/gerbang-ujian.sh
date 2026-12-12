@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-for f in scripts/*.sh; do
+for f in scripts/*.sh video/*.sh; do
   bash -n "$f"
 done
 # QNX SDP files (headers, libraries) are proprietary: never tracked.

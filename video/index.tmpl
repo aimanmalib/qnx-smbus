@@ -1,0 +1,224 @@
+<!doctype html>
+<!-- Source of the demo video (1920x1080, Hyperframes). index.html is generated from this file and video/filem.json
+     by the private video tool; each placeholder in double braces is a value in filem.json "teks". Colours follow docs/media/*.svg. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <!--TOKEN-->
+    <style>
+      @font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 500; src: url("fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
+      @font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 600; src: url("fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
+      @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; src: url("fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
+      @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; src: url("fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
+      :root {
+        --ink: #10151c; --bar: #1a222c; --line: #2a3542; --text: #d6dde4; --dim: #8b98a5;
+        --copper: #e39b5b; --green: #7cc49a; --red: #e07a6c;
+        --sans: "IBM Plex Sans", sans-serif; --mono: "IBM Plex Mono", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ink); }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--ink); color: var(--text); font-family: var(--sans); }
+      .scene { position: absolute; inset: 0; overflow: hidden; background: var(--ink); }
+      .mono { font-family: var(--mono); }
+
+      /* the bus: two copper lines, the controller on the left, eight EEPROMs hanging off it */
+      .bus { position: absolute; left: 160px; right: 160px; top: 560px; height: 300px; }
+      .bus .wire { position: absolute; left: 260px; right: 0; height: 4px; background: var(--copper); transform-origin: left center; }
+      .bus .w1 { top: 60px; } .bus .w2 { top: 92px; opacity: .55; }
+      .ctl { position: absolute; left: 0; top: 18px; width: 260px; height: 118px; border: 3px solid var(--copper); border-radius: 10px; background: var(--bar);
+             display: flex; flex-direction: column; justify-content: center; padding-left: 26px; }
+      .ctl b { font: 600 40px/1 var(--sans); color: var(--text); }
+      .ctl span { font: 400 28px/1 var(--mono); color: var(--copper); margin-top: 12px; }
+      .chips { position: absolute; left: 300px; right: 30px; top: 96px; display: flex; justify-content: space-between; }
+      .chip { width: 138px; display: flex; flex-direction: column; align-items: center; }
+      .chip i { width: 3px; height: 54px; background: var(--copper); opacity: .8; }
+      .chip div { width: 138px; height: 92px; border: 3px solid var(--line); border-radius: 8px; background: var(--bar);
+                  display: flex; align-items: center; justify-content: center; font: 500 30px/1 var(--mono); color: var(--dim); }
+
+      /* scene 1 */
+      #s-kait h1 { position: absolute; left: 160px; top: 190px; width: 1500px; font: 600 84px/1.08 var(--sans); letter-spacing: -0.02em; }
+      #s-kait p { position: absolute; left: 160px; top: 400px; font: 500 46px/1.2 var(--sans); color: var(--dim); }
+      #s-kait p code { font: 500 44px/1 var(--mono); color: var(--red); }
+
+      /* scene 2: the layers, top to bottom, as the data travels */
+      #s-apa .head { position: absolute; left: 160px; top: 110px; display: flex; align-items: center; gap: 36px; }
+      #s-apa .head h1 { font: 600 88px/1 var(--sans); letter-spacing: -0.02em; }
+      #s-apa .head p { font: 500 36px/1.25 var(--sans); color: var(--dim); max-width: 900px; }
+      .layers { position: absolute; left: 160px; right: 160px; top: 330px; }
+      .layer { display: grid; grid-template-columns: 500px 1fr; align-items: center; height: 116px; border-top: 2px solid var(--line); }
+      .layer:last-child { border-bottom: 2px solid var(--line); }
+      .layer b { font: 600 40px/1 var(--sans); }
+      .layer span { font: 500 32px/1.3 var(--sans); color: var(--dim); }
+      .layer.own b { color: var(--copper); }
+      .layer.hw b { font-family: var(--mono); font-weight: 500; }
+
+      /* scene 3: the recorded run, with the bus kept live beside it */
+      #s-run .term { position: absolute; left: 48px; top: 48px; width: 1404px; height: 872px; border: 2px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--ink); }
+      #s-run .rail { position: absolute; left: 1492px; top: 48px; width: 380px; height: 872px; }
+      .rail .rec { font: 500 28px/1.3 var(--sans); color: var(--dim); }
+      .state { margin-top: 26px; }
+      .state small { display: block; font: 500 28px/1 var(--sans); color: var(--dim); }
+      .state strong { display: block; margin-top: 10px; font: 500 34px/1.06 var(--mono); color: var(--dim); }
+      .vbus { position: relative; margin-top: 30px; height: 466px; }
+      .vbus .wire { position: absolute; top: 0; bottom: 0; width: 4px; background: var(--copper); }
+      .vbus .w1 { left: 24px; } .vbus .w2 { left: 44px; opacity: .55; }
+      .vchip { position: absolute; left: 44px; display: flex; align-items: center; }
+      .vchip i { width: 46px; height: 3px; background: var(--copper); opacity: .8; }
+      .vchip div { width: 120px; height: 42px; border: 2px solid var(--line); border-radius: 6px; background: var(--bar);
+                   display: flex; align-items: center; justify-content: center; font: 500 28px/1 var(--mono); color: var(--dim); }
+      .vchip em { margin-left: 16px; font: 500 28px/1.1 var(--mono); font-style: normal; color: var(--text); white-space: nowrap; }
+      #nack div { border-style: dashed; }
+
+      /* scene 4 */
+      #s-core h2 { position: absolute; left: 160px; top: 150px; width: 1500px; font: 600 72px/1.1 var(--sans); letter-spacing: -0.02em; }
+      #s-core .core { position: absolute; left: 760px; top: 470px; width: 400px; height: 150px; border: 3px solid var(--copper); border-radius: 12px; background: var(--bar);
+                      display: flex; align-items: center; justify-content: center; font: 500 44px/1 var(--mono); }
+      #s-core .side { position: absolute; top: 450px; width: 460px; }
+      #s-core .side b { display: block; font: 600 40px/1.1 var(--sans); }
+      #s-core .side span { display: block; margin-top: 14px; font: 500 30px/1.3 var(--sans); color: var(--dim); }
+      #s-core .q { left: 160px; } #s-core .l { left: 1300px; }
+      #s-core .link { position: absolute; top: 543px; height: 4px; background: var(--copper); }
+      #s-core .lq { left: 600px; width: 160px; } #s-core .ll { left: 1160px; width: 120px; background: var(--green); }
+      #s-core p { position: absolute; left: 160px; top: 760px; font: 500 34px/1.3 var(--sans); color: var(--dim); }
+
+      /* scene 5 */
+      #s-end .mark { position: absolute; left: 160px; top: 230px; display: flex; align-items: center; gap: 40px; }
+      #s-end .mark svg { width: 150px; height: 150px; }
+      #s-end h1 { font: 600 120px/1 var(--sans); letter-spacing: -0.03em; }
+      #s-end .slogan { position: absolute; left: 160px; top: 440px; font: 500 46px/1.25 var(--sans); max-width: 1500px; }
+      #s-end ul { position: absolute; left: 160px; top: 560px; list-style: none; }
+      #s-end li { font: 500 36px/1.6 var(--sans); color: var(--dim); }
+      #s-end li.url { font: 500 40px/1.5 var(--mono); color: var(--copper); }
+      #s-end .credit { position: absolute; left: 160px; bottom: 88px; font: 500 28px/1.4 var(--sans); color: var(--dim); }
+
+      #take { position: absolute; left: 50px; top: 50px; width: 1400px; height: 868px; object-fit: contain; object-position: left top; z-index: 5; }
+      .cap { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; z-index: 50; }
+      .cap span { display: inline-block; font: 500 40px/1.25 var(--sans); color: #fff; background: rgba(8, 11, 15, .9); padding: 8px 24px 10px; border-radius: 10px; max-width: 1640px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="{{tempoh}}" data-width="1920" data-height="1080">
+      <div id="s-kait" class="clip scene" data-start="0" data-duration="14.2" data-track-index="1" data-track-kind="graphics">
+        <h1>{{kait_a}}</h1>
+        <p id="k-b">{{kait_b}}</p>
+        <div class="bus" id="k-bus">
+          <div class="wire w1"></div><div class="wire w2"></div>
+          <div class="ctl"><b>{{chip}}</b><span>{{pci_id}}</span></div>
+          <div class="chips">
+            <div class="chip"><i></i><div>?</div></div><div class="chip"><i></i><div>?</div></div>
+            <div class="chip"><i></i><div>?</div></div><div class="chip"><i></i><div>?</div></div>
+            <div class="chip"><i></i><div>?</div></div><div class="chip"><i></i><div>?</div></div>
+            <div class="chip"><i></i><div>?</div></div><div class="chip"><i></i><div>?</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s-apa" class="clip scene" data-start="14.2" data-duration="14.4" data-track-index="1" data-track-kind="graphics">
+        <div class="head"><h1>{{tajuk}}</h1><p>{{slogan}}</p></div>
+        <div class="layers">
+          <div class="layer"><b>{{l1}}</b><span class="mono">{{l1n}}</span></div>
+          <div class="layer"><b>{{l2}}</b><span>{{l2n}}</span></div>
+          <div class="layer own"><b>{{l3}}</b><span>{{l3n}}</span></div>
+          <div class="layer own"><b>{{l4}}</b><span>{{l4n}}</span></div>
+          <div class="layer hw"><b>{{l5}}</b><span>{{l5n}}</span></div>
+        </div>
+      </div>
+
+      <div id="s-run" class="clip scene" data-start="28.6" data-duration="{{run_len}}" data-track-index="1" data-track-kind="graphics">
+        <div class="term"></div>
+        <div class="rail">
+          <div class="rec">{{rec}}</div>
+          <div class="state"><small>/dev/i2c0</small><strong id="st-dev">absent</strong></div>
+          <div class="state"><small>smb-piix4</small><strong id="st-drv">not running</strong></div>
+          <div class="state"><small>0x50, first bytes</small><strong id="data50">unknown</strong></div>
+          <div class="vbus">
+            <div class="wire w1"></div><div class="wire w2"></div>
+            <div class="vchip" style="top:0px"><i></i><div>0x50</div></div>
+            <div class="vchip" style="top:52px"><i></i><div>0x51</div></div>
+            <div class="vchip" style="top:104px"><i></i><div>0x52</div></div>
+            <div class="vchip" style="top:156px"><i></i><div>0x53</div></div>
+            <div class="vchip" style="top:208px"><i></i><div>0x54</div></div>
+            <div class="vchip" style="top:260px"><i></i><div>0x55</div></div>
+            <div class="vchip" style="top:312px"><i></i><div>0x56</div></div>
+            <div class="vchip" style="top:364px"><i></i><div>0x57</div></div>
+            <div class="vchip" id="nack" style="top:424px"><i></i><div>0x30</div><em>NACK</em></div>
+          </div>
+        </div>
+      </div>
+      <video id="take" class="clip" src="assets/term.mp4" data-start="28.6" data-duration="{{take_len}}" data-media-start="{{media_start}}" data-track-index="10" muted playsinline></video>
+
+      <div id="s-core" class="clip scene" data-start="{{core_at}}" data-duration="14" data-track-index="1" data-track-kind="graphics">
+        <h2>{{core_a}}</h2>
+        <div class="side q"><b>{{core_q}}</b><span>{{core_qn}}</span></div>
+        <div class="link lq"></div>
+        <div class="core">src/core</div>
+        <div class="link ll"></div>
+        <div class="side l"><b>{{core_l}}</b><span>{{core_ln}}</span></div>
+        <p>{{core_f}}</p>
+      </div>
+
+      <div id="s-end" data-hold class="clip scene" data-start="{{end_at}}" data-duration="{{end_len}}" data-track-index="1" data-track-kind="graphics">
+        <div class="mark">
+          <svg viewBox="0 0 112 112" aria-hidden="true"><rect width="112" height="112" rx="20" fill="#1a222c"/><g stroke="#e39b5b" stroke-width="3" stroke-linecap="round"><path d="M14 38h84M14 52h84" opacity="0.55"/><path d="M40 38v14M56 38v14M72 38v14"/></g><rect x="30" y="62" width="52" height="32" rx="4" fill="#10151c" stroke="#d6dde4" stroke-width="2.5"/><g stroke="#d6dde4" stroke-width="2.5" stroke-linecap="round"><path d="M40 62v-10M56 62v-10M72 62v-10"/><path d="M40 94v6M56 94v6M72 94v6"/></g><circle cx="38" cy="70" r="2.5" fill="#7cc49a"/></svg>
+          <h1>{{tajuk}}</h1>
+        </div>
+        <div class="slogan">{{slogan}}</div>
+        <ul><li class="url">{{url}}</li><li>{{tutorial}}</li><li>{{lesen}}</li></ul>
+        <div class="credit">{{kredit}}<br />{{label_ai}}</div>
+      </div>
+
+      <div id="captions" data-track-kind="captions">
+        <!--SARI-->
+      </div>
+      <!--SUARA-->
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const E = { up: {{e_up}}, scan: {{e_scan}}, read: {{e_read}}, user: {{e_user}}, gone: {{e_gone}}, back: {{e_back}}, nack: {{e_nack}}, start: {{e_start}}, restart: {{e_restart}} };
+      const C = { copper: "#e39b5b", green: "#7cc49a", red: "#e07a6c", text: "#d6dde4", dim: "#8b98a5", line: "#2a3542" };
+
+      // scene 1: the one drawn moment, the bus lines run out from the controller; the chips stay unknown
+      tl.fromTo("#k-bus .wire", { scaleX: 0 }, { scaleX: 1, duration: 1.4, ease: "expo.out", stagger: 0.12 }, 0.6);
+      tl.fromTo("#k-bus .chip", { opacity: 0.25 }, { opacity: 1, duration: 0.5, stagger: 0.08 }, 1.4);
+      tl.fromTo("#k-b", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 6.2);
+      // scene 2: the layers appear in the order a request travels
+      tl.fromTo("#s-apa .layer", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out", stagger: 0.9 }, 15.6);
+
+      tl.to("#s-apa .layer:first-child b", { color: C.copper, duration: 0.4 }, 23.2);
+      // scene 3: the rail follows what the take shows (times from video/cast_events.py)
+      const on = (sel, t, css) => tl.set(sel, css, t);
+      on("#st-drv", E.start, { color: C.text, textContent: "starting" });
+      on("#st-dev", E.up, { color: C.green, textContent: "present" });
+      on("#st-drv", E.up, { textContent: "running" });
+      on("#s-run .vchip:not(#nack) div", E.scan, { borderColor: C.green, color: C.green });
+      tl.fromTo("#s-run .vchip:not(#nack)", { x: 0 }, { x: 6, duration: 0.12, yoyo: true, repeat: 1, stagger: 0.05 }, E.scan);
+      on("#data50", E.read, { color: C.text, textContent: "hello from QNX" });
+      on("#st-drv", E.user, { color: C.copper, textContent: "uid 1000, not root" });
+      on("#st-dev", E.gone, { color: C.red, textContent: "gone" });
+      on("#st-drv", E.gone, { color: C.red, textContent: "killed" });
+      on("#st-drv", E.restart, { color: C.text, textContent: "started again" });
+      on("#st-dev", E.back, { color: C.green, textContent: "present" });
+      tl.fromTo("#data50", { color: C.copper }, { color: C.text, duration: 1.2, immediateRender: false }, E.back);
+      tl.fromTo("#nack", { opacity: 0 }, { opacity: 1, duration: 0.3 }, E.nack);
+      on("#nack div", E.nack, { borderColor: C.red, color: C.red });
+      on("#nack em", E.nack, { color: C.red });
+      tl.set("#nack", { opacity: 0 }, 0);
+
+      // scene 4 and the end card
+      tl.fromTo("#s-core .link", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "expo.out", stagger: 0.4 }, {{core_at}} + 1.0);
+      tl.fromTo("#s-end h1", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.6, ease: "power3.out" }, {{end_at}} + 0.2);
+      tl.fromTo("#s-end li, #s-end .credit", { opacity: 0 }, { opacity: 1, duration: 0.5, stagger: 0.7 }, {{end_at}} + 1.6);
+
+      document.querySelectorAll(".cap span").forEach((s) => {
+        const c = s.parentElement, st = +c.dataset.start, du = +c.dataset.duration;
+        tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none" }, st);
+        tl.to(s, { opacity: 0, duration: 0.1, ease: "power2.in" }, st + du - 0.1);
+      });
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

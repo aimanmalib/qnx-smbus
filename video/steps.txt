@@ -1,0 +1,29 @@
+# Terminal take of the demo video (video/record.sh plays it with video/play.sh). Each line is
+# typed after the target prompt and runs, exactly as shown, in the source folder on the QNX
+# target. "@pause N" waits on camera, "@mark NAME" records where a scene cuts in, "@note TEXT"
+# prints a dim comment. No line prints a duration.
+@pause 1
+uname -a
+@mark pci
+sudo -n pci-tool -v | grep -A2 8086/7113
+ls /dev/i2c*
+@mark start
+sudo -n build/qnx/smb-piix4 -p 0x700 -U 1000:1000 -w smb.pid --u 0 > smb.log 2>&1 &
+@pause 2
+ls -l /dev/i2c0
+@mark scan
+smbus-tool scan
+@mark write
+smbus-tool write 0x50 0x00 -s "hello from QNX"
+smbus-tool read 0x50 0x00 14
+@mark user
+pidin -p $(cat smb.pid) user | cut -c1-80
+@mark kill
+sudo -n kill -9 $(cat smb.pid)
+ls /dev/i2c0
+sudo -n build/qnx/smb-piix4 -p 0x700 -U 1000:1000 -w smb.pid --u 0 > smb.log 2>&1 &
+@pause 2
+smbus-tool read 0x50 0x00 14
+@mark nack
+smbus-tool read 0x30 0x00 1
+@pause 2

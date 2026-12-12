@@ -14,3 +14,9 @@ state/
 .autopilot/
 __pycache__/
 *.pyc
+# Demo video: the take, voice cache, renders and the generated page stay local; video/JANA.json records the mp4's sha256
+/video/work/
+/video/assets/
+/video/index.html
+/video/*.mp4
+/video/.hyperframes/

@@ -1,0 +1,18 @@
+{
+ "_nota": "Events of the terminal take, in order: the n-th appearance of `text` in the output after the previous event. video/cast_events.py turns them into film times for index.tmpl.",
+ "events": [
+  {"name": "pci", "text": "vid/did: 8086/7113"},
+  {"name": "nodev", "text": "No such file or directory"},
+  {"name": "start", "text": "smb-piix4 -p 0x700"},
+  {"name": "up", "text": "crw-rw----"},
+  {"name": "scan", "text": "found 8 device(s)"},
+  {"name": "write", "text": "byte(s) to 0x50"},
+  {"name": "read", "text": "|hello from QNX|"},
+  {"name": "user", "text": "1000       1000"},
+  {"name": "kill", "text": "kill -9"},
+  {"name": "gone", "text": "No such file or directory"},
+  {"name": "restart", "text": "smb-piix4 -p 0x700"},
+  {"name": "back", "text": "|hello from QNX|"},
+  {"name": "nack", "text": "no device acknowledged"}
+ ]
+}
