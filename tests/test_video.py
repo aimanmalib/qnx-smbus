@@ -62,6 +62,19 @@ class Captions(unittest.TestCase):
                                            "2\n00:01:01,500 --> 00:01:03,500\nb & c\n\n")
 
 
+    def test_committed_srt_follows_the_script(self):
+        srt = (VIDEO / "demo.srt").read_text()
+        spoken = " ".join(b["sari"] for b in json.loads((VIDEO / "skrip.json").read_text())["baris"])
+        tempoh = json.loads((VIDEO / "filem.json").read_text())["tempoh"]
+        cues = re.findall(r"\d+\n(\d\d):(\d\d):(\d\d),(\d{3}) --> (\d\d):(\d\d):(\d\d),(\d{3})\n(.+)\n", srt)
+        self.assertTrue(cues)
+        for c in cues:
+            end = int(c[4]) * 3600 + int(c[5]) * 60 + int(c[6]) + int(c[7]) / 1000
+            with self.subTest(cue=c[8]):
+                self.assertIn(c[8], spoken)
+                self.assertLessEqual(end, tempoh)
+
+
 class Words(unittest.TestCase):
     def words(self):
         lines = json.loads((VIDEO / "skrip.json").read_text())["baris"]
