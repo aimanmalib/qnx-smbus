@@ -20,3 +20,5 @@ __pycache__/
 /video/index.html
 /video/*.mp4
 /video/.hyperframes/
+# Narration settings for the private video tool stay local
+/video/garis.json

@@ -1,6 +1,4 @@
 {
- "enjin": "pakej-juri",
- "versi": "3cb5045e2ae4",
  "masa": "2026-12-12T00:23:46Z",
  "mp4": "video/demo.mp4",
  "sha256_mp4": "8e9dc65611892bf7c4e14a9ea0f52f0c63629d587c6114e4facb48c20afe184f",
@@ -24,62 +22,56 @@
   "lufs": -14.4,
   "puncak_dbtp": -1.1
  },
- "suara": {
-  "penjana": "vp",
-  "id": "Ote1SdIQw1HEueVQdGnX",
-  "model": "eleven_v3",
-  "bahasa": "en",
-  "baris": [
-   {
-    "id": "kait",
-    "sha256": "8a6806eba301abd567afbe6691af9cbc31c5bb5450c7bc955e9f80511e3a0feb"
-   },
-   {
-    "id": "apa",
-    "sha256": "19f4bf2cd3da80e9fa32f96377050f3f06df838c07b8e677f768cf9c825ba7c2"
-   },
-   {
-    "id": "pci",
-    "sha256": "8d62b9e1f9e562d339d8f6f189fb067415effb9815fec8e57e90618a4873a705"
-   },
-   {
-    "id": "start",
-    "sha256": "4409cfb1ccc77068b9ff7155581ae1d8ea55a68680b04375c1718e298dcb5b3f"
-   },
-   {
-    "id": "scan",
-    "sha256": "a2d6d5a018e8f741ecbc7e4940a1fd9edc6a9fe4c0589c4df98758573c298828"
-   },
-   {
-    "id": "write",
-    "sha256": "06786ba97692ffb1c9429dfac4acceccc3b10a0a1f55b52cf94a0a67efc6863d"
-   },
-   {
-    "id": "user",
-    "sha256": "fb26569bd2d4d53024f12fe1be45c5849c91ec9baa5c8a417b6627c34843ee96"
-   },
-   {
-    "id": "kill",
-    "sha256": "71d90b4019e383e1b25220d49cae08356ea5f85ec0fcf9d9702f43b5e78f2865"
-   },
-   {
-    "id": "back",
-    "sha256": "f91fb11e1d1f85faa267e3969e3e76d98c01bbb17ef9d998b1145636fb06dd69"
-   },
-   {
-    "id": "nack",
-    "sha256": "dc3d82f9f1138263ffbeb658673e65a1d43167479366bd9c33d56d7cd856ef9f"
-   },
-   {
-    "id": "core",
-    "sha256": "04b92c5f681441d4544d325aa2409f453807928a9d4715f5ad4d43d0b2be2d68"
-   },
-   {
-    "id": "tutup",
-    "sha256": "d8c8f3c6b29fe5961e54c92b0ed7e83212f7d8d8fb7e3676503b0f76004c2b96"
-   }
-  ]
- },
+ "narasi": [
+  {
+   "id": "kait",
+   "sha256": "8a6806eba301abd567afbe6691af9cbc31c5bb5450c7bc955e9f80511e3a0feb"
+  },
+  {
+   "id": "apa",
+   "sha256": "19f4bf2cd3da80e9fa32f96377050f3f06df838c07b8e677f768cf9c825ba7c2"
+  },
+  {
+   "id": "pci",
+   "sha256": "8d62b9e1f9e562d339d8f6f189fb067415effb9815fec8e57e90618a4873a705"
+  },
+  {
+   "id": "start",
+   "sha256": "4409cfb1ccc77068b9ff7155581ae1d8ea55a68680b04375c1718e298dcb5b3f"
+  },
+  {
+   "id": "scan",
+   "sha256": "a2d6d5a018e8f741ecbc7e4940a1fd9edc6a9fe4c0589c4df98758573c298828"
+  },
+  {
+   "id": "write",
+   "sha256": "06786ba97692ffb1c9429dfac4acceccc3b10a0a1f55b52cf94a0a67efc6863d"
+  },
+  {
+   "id": "user",
+   "sha256": "fb26569bd2d4d53024f12fe1be45c5849c91ec9baa5c8a417b6627c34843ee96"
+  },
+  {
+   "id": "kill",
+   "sha256": "71d90b4019e383e1b25220d49cae08356ea5f85ec0fcf9d9702f43b5e78f2865"
+  },
+  {
+   "id": "back",
+   "sha256": "f91fb11e1d1f85faa267e3969e3e76d98c01bbb17ef9d998b1145636fb06dd69"
+  },
+  {
+   "id": "nack",
+   "sha256": "dc3d82f9f1138263ffbeb658673e65a1d43167479366bd9c33d56d7cd856ef9f"
+  },
+  {
+   "id": "core",
+   "sha256": "04b92c5f681441d4544d325aa2409f453807928a9d4715f5ad4d43d0b2be2d68"
+  },
+  {
+   "id": "tutup",
+   "sha256": "d8c8f3c6b29fe5961e54c92b0ed7e83212f7d8d8fb7e3676503b0f76004c2b96"
+  }
+ ],
  "hyperframes": "0.9.52",
  "filem": {
   "fail": "video/filem.json",

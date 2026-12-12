@@ -1,0 +1,21 @@
+qnx-smbus: an SMBus driver for QNX 8.0, built with the QNX I2C Driver Development Kit.
+
+Every QEMU "pc" machine, including the one behind the QNX 8.0 quick-start image, has an Intel PIIX4 SMBus controller (PCI 8086:7113) with 8 small EEPROMs on the bus. QNX ships no driver for it, so the stock image has no /dev/i2c* device. qnx-smbus is a driver for that controller, built on libi2c-master from the QNX I2C DDK, plus a client tool, smbus-tool.
+
+What the video shows (a real run on a QNX 8.0 x86_64 target):
+- The PCI server lists 8086:7113 and there is no I2C device yet.
+- The driver starts, checks the PCI device, maps the 16 SMBus I/O ports and creates /dev/i2c0.
+- smbus-tool scan finds 8 devices at 0x50 to 0x57.
+- A string is written to the first EEPROM and read back.
+- The driver runs as uid 1000, not root, keeping only the abilities it needs.
+- The driver is killed with SIGKILL, /dev/i2c0 goes away; after a restart the data is still there.
+- An address with no device gives a clear "no device acknowledged" error.
+
+The SMBus protocol core is portable C11 with no QNX headers and is tested on Linux against a model of the PIIX4 registers on every push.
+
+Source code (Apache-2.0): https://github.com/aimanmalib/qnx-smbus
+Tutorial, writing an SMBus driver with the QNX I2C DDK: https://github.com/aimanmalib/qnx-smbus/blob/main/docs/tutorial.md
+Recorded runs on QNX 8.0: https://github.com/aimanmalib/qnx-smbus/tree/main/results/qnx
+
+Built in Malaysia by Aiman Malib (Sasa Teguh) for the QNX Global Hackathon 2026, Low-level Software category.
+The QNX SDP and the I2C DDK are not included; building the driver needs your own QNX SDP 8.0.
