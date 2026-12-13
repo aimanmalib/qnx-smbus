@@ -12,4 +12,5 @@
   `docs/hantar/BORANG.md` with their captions.
 - Recorded runs on QNX 8.0 in `results/qnx/`; README, tutorial and layer diagram.
 - README header and the form text link the demo video (`https://youtu.be/PqjOhQdwVBw`); the form's video
-  length is tested against `video/JANA.json`, and every other time figure in the form text still fails the test.
+  length and the README "2 min 14 s" are tested against `video/JANA.json`; the header keeps its "Terminal demo" link,
+  and every other time figure in the form text still fails the test.

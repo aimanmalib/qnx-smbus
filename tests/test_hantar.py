@@ -113,5 +113,16 @@ class SubmissionText(unittest.TestCase):
         self.assertEqual(int(lines[0]), round(rec["ukur"]["tempoh_video"]))
 
 
+class ReadmeVideoLink(unittest.TestCase):
+    def test_header_video_link_matches_recorded_video(self):
+        head = "\n".join((ROOT / "README.md").read_text(encoding="utf-8").splitlines()[:25])
+        found = re.findall(r'▶︎ <a href="https://youtu\.be/[\w-]{11}"><b>Demo video, (\d+) min (\d+) s</b></a>', head)
+        self.assertEqual(len(found), 1)
+        rec = json.loads((ROOT / "video" / "JANA.json").read_text(encoding="utf-8"))
+        minutes, seconds = divmod(round(rec["ukur"]["tempoh_video"]), 60)
+        self.assertEqual(found[0], (str(minutes), str(seconds)))
+        self.assertIn('<a href="#see-it-run">Terminal demo</a>', head)
+
+
 if __name__ == "__main__":
     unittest.main()
