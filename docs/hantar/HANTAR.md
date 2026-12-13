@@ -24,7 +24,7 @@ Low-level Software. Bonus prizes this entry fits: Best Codelab / Tutorial, Best 
 - Repository: https://github.com/aimanmalib/qnx-smbus
 - Tutorial (codelab): https://github.com/aimanmalib/qnx-smbus/blob/main/docs/tutorial.md
 - Recorded runs on QNX 8.0: https://github.com/aimanmalib/qnx-smbus/tree/main/results/qnx
-- Video (YouTube): the link is added here when the video is uploaded.
+- Video (134 s, YouTube): https://youtu.be/PqjOhQdwVBw
 
 ## About the project
 

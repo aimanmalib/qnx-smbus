@@ -50,6 +50,7 @@ class VideoRecord(unittest.TestCase):
 
 
 HANTAR = ROOT / "docs" / "hantar" / "HANTAR.md"
+VIDEO_LINE = re.compile(r"^- Video \((\d+) s, YouTube\): https://youtu\.be/[\w-]{11}$", re.M)
 FIELDS = ("## Project name", "## Tagline", "## Category", "## Links", "## About the project",
           "## Built with", "## Build and run", "## How it meets the main technology requirement")
 
@@ -102,8 +103,14 @@ class SubmissionText(unittest.TestCase):
             self.assertIn(fact, runs)
 
     def test_no_timing_figures_or_private_names(self):
-        self.assertIsNone(TIMING.search(self.text))
+        self.assertIsNone(TIMING.search(VIDEO_LINE.sub("", self.text)))
         self.assertNotRegex(self.text, r"(?i)/home/|makmal|claude|anthropic|\bAI\b|\bLLM\b|\bGPT")
+
+    def test_video_line_matches_recorded_video(self):
+        lines = VIDEO_LINE.findall(self.text)
+        self.assertEqual(len(lines), 1)
+        rec = json.loads((ROOT / "video" / "JANA.json").read_text(encoding="utf-8"))
+        self.assertEqual(int(lines[0]), round(rec["ukur"]["tempoh_video"]))
 
 
 if __name__ == "__main__":

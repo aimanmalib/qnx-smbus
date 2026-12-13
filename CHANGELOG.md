@@ -11,3 +11,5 @@
 - Submission gallery: eight 3:2 PNGs from the recorded runs (`docs/gallery/devpost/`) and the form sheet
   `docs/hantar/BORANG.md` with their captions.
 - Recorded runs on QNX 8.0 in `results/qnx/`; README, tutorial and layer diagram.
+- README header and the form text link the demo video (`https://youtu.be/PqjOhQdwVBw`); the form's video
+  length is tested against `video/JANA.json`, and every other time figure in the form text still fails the test.
