@@ -14,3 +14,5 @@
 - README header and the form text link the demo video (`https://youtu.be/PqjOhQdwVBw`); the form's video
   length and the README "2 min 14 s" are tested against `video/JANA.json`; the header keeps its "Terminal demo" link,
   and every other time figure in the form text still fails the test.
+- Form text "About the project" cut to under 900 words: overlapping sections merged, every recorded step count,
+  QNX call, credit, limitation and judging-criteria paragraph kept; signal names written as code.

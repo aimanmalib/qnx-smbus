@@ -33,105 +33,66 @@ Low-level Software. Bonus prizes this entry fits: Best Codelab / Tutorial, Best 
 
 Every QEMU `pc` machine, including the one behind the QNX 8.0 quick-start image, contains an Intel PIIX4
 south bridge with an SMBus host controller (PCI `8086:7113`), and QEMU puts 8 small EEPROMs on that bus.
-QNX ships no driver for it, so the stock image has no `/dev/i2c*` at all. Anyone writing a sensor reader,
-an EEPROM tool or board-identification code for QNX needs real hardware on the desk before the first line
-can run. The QNX I2C Driver Development Kit is the official way to write the missing driver, but its
-documentation shows a stub driver and a Raspberry Pi 4 example. I wanted a complete DDK driver for a real
-Intel controller that everyone running QNX in QEMU already has.
+QNX ships no driver for it, so the stock image has no `/dev/i2c*`. Sensor readers, tools for EEPROMs and
+board-identification code all need real hardware first. The QNX I2C Driver
+Development Kit is the official way to write the missing driver, but its documentation shows only a stub
+and a Raspberry Pi 4 example. I wanted a complete DDK driver for a controller every QEMU user already has.
 
 ## What it does
 
-`smb-piix4` is a QNX I2C DDK driver for the PIIX4 SMBus controller. Start it once and `/dev/i2c0` appears.
-Any QNX program can then use the standard `hw/i2c.h` devctl API (`DCMD_I2C_SEND`, `DCMD_I2C_RECV`,
-`DCMD_I2C_SENDRECV`, `DCMD_I2C_DRIVER_INFO`, `DCMD_I2C_BUS_RESET`) on it.
+`smb-piix4` is a QNX I2C DDK driver for the PIIX4 SMBus controller. Start it and `/dev/i2c0` appears; any
+QNX program can then use the standard `hw/i2c.h` devctl API. `smbus-tool` is the client: `scan`, `read`,
+`write`, `dump`, `eeprom-write` with read-back, and `loop`, which counts any byte that changes.
 
-`smbus-tool` is the client: `scan` prints an address table, `read`, `write` and `dump` work on single
-devices, `eeprom-write` writes a file and reads it back to verify it, and `loop` reads the same bytes over
-and over and counts any byte that changes.
-
-PIIX4 speaks SMBus, not raw I2C. Every I2C request that has an SMBus equivalent (quick, byte, byte-data,
-word-data, block) is mapped onto it. Anything else is refused with `I2C_STATUS_ERROR` and a log line
-instead of being faked. Controller errors become named statuses: no acknowledge is `I2C_STATUS_NACK`, a bus
-collision is `I2C_STATUS_ARBL`, and a controller that stays busy past a bounded retry count is reset with
-the KILL bit, so a stuck bus becomes an error and never an endless loop.
-
-After start-up the driver gives up root. With `-U uid:gid` it keeps only the `io`, `pathspace` and
-`public_channel` abilities, locks every other one and switches to an ordinary user, so clients use the bus
-without `sudo`.
+PIIX4 speaks SMBus, not raw I2C. Every I2C request with an SMBus equivalent (quick, byte, byte-data,
+word-data, block) is mapped onto it; anything else is refused with `I2C_STATUS_ERROR` and a log line
+instead of being faked. No acknowledge becomes `I2C_STATUS_NACK`, a collision `I2C_STATUS_ARBL`, and a
+controller busy past a bounded retry count is reset with the KILL bit, so a stuck bus is an error, not an
+endless loop. After start-up, `-U uid:gid` keeps only three abilities and switches to an ordinary user.
 
 Recorded runs on QNX 8.0 x86_64 in QEMU:
 
-- First light: `/dev/i2c0` appears, `DCMD_I2C_DRIVER_INFO` answers, each of 0x50 to 0x57 reads, and 0x30
-  gives a clean "no device acknowledged".
-- End to end: the scan finds exactly 8 devices, a string and a binary file are written and read back, the
-  data survives a driver restart, and every changed byte is put back. 14/14 steps passed.
-- Robustness: the driver runs as uid 1000, 2 clients at once get no mixed data, a client killed in the
-  middle of a loop does not disturb the driver, and a driver killed with SIGKILL makes the client stop with
-  an error instead of hanging; after a restart the same bytes come back. 9/9 steps passed.
+- First light: 0x50 to 0x57 read, and 0x30 gives a clean "no device acknowledged".
+- End to end: the scan finds exactly 8 devices, files are written and read back, the data survives a
+  driver restart, and every changed byte is put back. 14/14 steps passed.
+- Robustness: the driver runs as uid 1000, 2 clients at once get no mixed data, a killed client does not
+  disturb the driver, and a driver killed with `SIGKILL` makes the client stop with an error instead of
+  hanging. 9/9 steps passed.
 
 ## How I built it
 
-The project has three layers. `src/core/` is portable C11 with no QNX headers: the SMBus protocol, the I2C
-to SMBus mapping, the error handling and the option parser. It reaches hardware only through three
-function pointers (`in8`, `out8`, `delay_us`). `src/qnx/` is the DDK glue: it fills the function table in
-`i2c_master_getfuncs()` and connects those pointers to the real I/O ports. `tools/` holds `smbus-tool`.
+`src/core/` is portable C11 with no QNX headers: the SMBus protocol, the I2C to SMBus mapping, error
+handling and option parsing. It reaches hardware only through three function pointers (`in8`, `out8`,
+`delay_us`). On Linux the core runs against a register model of the controller, written from the Intel
+82371AB datasheet and the SMBus 3.1 specification, and a Python `unittest` suite covers every transaction
+type, every error path and 8 threads sharing one bus. GitHub Actions runs it on every push.
 
-On a Linux host the same core runs against a register model of the PIIX4 SMBus controller with 8 EEPROMs,
-which I wrote from the Intel 82371AB datasheet and the SMBus 3.1 specification. A Python `unittest` suite
-drives it through `ctypes`: every transaction type, every error path, a device that lies about a block
-length, and a threaded test where 2 and 8 threads share one bus and register accesses of different
-transactions must never interleave. GitHub Actions runs it on every push.
+The QNX side, built on the target with its native clang against `libi2c-master.a` and the PCI server
+library:
 
-On QNX the driver is built on the target itself with its native clang, linked against `libi2c-master.a`
-and the PCI server library from the SDP. Scripts on the target start and stop the driver by its recorded
-process id and write the transcripts in `results/qnx/`. The figures in the README and the tutorial are
-rendered from those transcripts, and a host test fails when a figure no longer matches its transcript.
-
-## QNX connection
-
-- `src/qnx/smb_piix4.c`: the driver is built on the QNX I2C DDK. `libi2c-master` provides `main()` and the
-  resource manager for `/dev/i2c<unit>`; the file implements `i2c_master_getfuncs()` (`init`, `fini`,
-  `send`, `recv`, `xfer`, `abort`, `set_slave_addr`, `set_bus_speed`, `version_info`, `driver_info`, `bus_reset`).
-  It takes I/O privilege with `ThreadCtl(_NTO_TCTL_IO)`, maps the 16 SMBus ports with `mmap_device_io()`
-  and uses `in8()`, `out8()` and `nanospin_ns()`.
-- `src/qnx/smb_qnx.c`: the QNX PCI server API (`pci/pci.h`, `pci_device_find()`, `pci_device_attach()`)
-  checks that `8086:7113` is present before the driver touches any port.
-- `src/qnx/smb_priv.c`: `procmgr_ability()` locks every ability except `PROCMGR_AID_IO`,
-  `PROCMGR_AID_PATHSPACE` and `PROCMGR_AID_PUBLIC_CHANNEL`, then the driver switches to the uid given with `-U`.
-- `tools/smbt_io.c`: `smbus-tool` uses only the `hw/i2c.h` devctl API, like any other QNX I2C client.
-- `results/qnx/`: every recorded run starts with `target: qnx-target (QNX 8.0.0 x86pc)` and the commit it
-  was built from, and `pidin` shows the driver's user and abilities.
+- `src/qnx/smb_piix4.c`: `libi2c-master` provides `main()` and the resource manager; the file implements
+  `i2c_master_getfuncs()`, takes I/O privilege with `ThreadCtl(_NTO_TCTL_IO)`, maps the ports with
+  `mmap_device_io()` and uses `in8()`, `out8()` and `nanospin_ns()`.
+- `src/qnx/smb_qnx.c`: `pci_device_find()` and `pci_device_attach()` check that `8086:7113` is present
+  before any port is touched.
+- `src/qnx/smb_priv.c`: `procmgr_ability()` locks everything except `PROCMGR_AID_IO`,
+  `PROCMGR_AID_PATHSPACE` and `PROCMGR_AID_PUBLIC_CHANNEL`.
+- `results/qnx/`: every run starts with `target: qnx-target (QNX 8.0.0 x86pc)` and its commit; a host
+  test fails when a README figure no longer matches its transcript.
 
 ## Challenges I ran into
 
-Reading the SMBus base address from PCI configuration space with `pci_device_cfg_rd32()` crashed inside the
-PCI library on the tested image. The driver now takes the port base as an option, uses the PCI server only
-to check that the device is present, and refuses to start when the register block looks absent.
+Reading the SMBus base with `pci_device_cfg_rd32()` crashed inside the PCI library on the tested image, so
+the port base is now an option, checked before start. A DDK
+option placed first mangled the driver's arguments, so driver options go first and the parser is strict.
+The DDK does not call `fini()` on `SIGTERM`, so scripts stop the driver by its recorded process id. Both
+findings are in `docs/decisions/0003-qnx-glue-port-discovery.md`.
 
-When a DDK option such as `--u` came first on the command line, the arguments handed to the driver's
-`init()` were not compacted correctly, so `--u 3 -p 0x700` arrived as `-p 3`. Driver options now go first,
-and the option parser is strict, so a mangled command line fails loudly instead of starting on a wrong port.
+## Accomplishments, lessons and next steps
 
-The DDK does not call `fini()` on SIGTERM, so the scripts stop the driver by the process id it writes and
-clean up after it. Both findings are written down in `docs/decisions/0003-qnx-glue-port-discovery.md`.
-
-## Accomplishments that I'm proud of
-
-The whole protocol layer, including every error path, is tested on any Linux machine without QNX. On QNX
-every claim is backed by a committed transcript that anyone can read, and the scripts that produce them
-put back every EEPROM byte they change. The driver runs as an ordinary user with three abilities left.
-
-## What I learned
-
-Most of a DDK driver is not QNX code. Keeping the hardware behind three function pointers made the QNX glue
-one small file, and the part that is hard to get right, the protocol and its error paths, could be tested
-on any Linux machine.
-
-## What's next
-
-Intel ICH and i801 controllers (QEMU `q35` and many x86 boards) use a very similar register block. Support
-for them, reading the port base from the PCI API again on a newer SDP, and interrupt-driven completion are
-the next steps.
+The protocol layer is tested on any Linux machine; on QNX every claim has a committed transcript, and the
+scripts put back every byte they change. Lesson: most of a DDK driver is not QNX code. Next: Intel ICH and i801 controllers (QEMU `q35`), reading the port base from
+the PCI API on a newer SDP, and interrupt-driven completion.
 
 ## Limitations
 
@@ -145,7 +106,7 @@ the next steps.
 
 **Technological Implementation.** A complete driver on the official QNX I2C DDK for a real Intel
 controller, recorded on QNX 8.0: 14/14 end-to-end steps and 9/9 robustness steps passed, including a
-driver killed with SIGKILL and restarted.
+driver killed with `SIGKILL` and restarted.
 
 **Design.** A portable protocol core behind three function pointers, one glue file for the DDK, named
 errors for every controller status, and design decisions written down in `docs/decisions/`.
