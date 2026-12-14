@@ -47,8 +47,7 @@ send/recv/xfer/bus_reset, because the core keeps the pending command byte of a
 split write-then-read in the device handle.
 
 **Stopping.** The driver writes its pid with `-w <file>`; scripts stop it by
-that pid. The DDK does not call `fini()` on SIGTERM, so the script removes
-the pid file.
+that pid, waits for the device to go away, then removes the pid file itself.
 
 ## Consequences
 

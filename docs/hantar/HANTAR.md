@@ -78,7 +78,7 @@ library:
   before any port is touched.
 - `src/qnx/smb_priv.c`: `procmgr_ability()` locks everything except `PROCMGR_AID_IO`,
   `PROCMGR_AID_PATHSPACE` and `PROCMGR_AID_PUBLIC_CHANNEL`.
-- `results/qnx/`: every run starts with `target: qnx-target (QNX 8.0.0 x86pc)` and its commit; a host
+- `results/qnx/`: `s2`–`s4` show `target: qnx-target (QNX 8.0.0 x86pc)` and their commit; a host
   test fails when a README figure no longer matches its transcript.
 
 ## Challenges I ran into

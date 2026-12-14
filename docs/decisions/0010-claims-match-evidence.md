@@ -6,8 +6,8 @@ Status: accepted
 
 A review of the submission found sentences that the repository did not back up:
 
-- The README said each run in `results/qnx/` starts with the target's `uname` line. The files start with a
-  `target:` line that the scripts build from `uname -s`, `-r` and `-m`, which is not the same thing.
+- The README said each run in `results/qnx/` starts with the target's `uname` line. The run files carry a
+  `target:` line near the top that the scripts build from `uname -s`, `-r` and `-m`, which is not the same thing.
 - The build links `libsecpol` with no word on why, while the driver never calls a secpol function.
 - Several texts described how QNX software behaved, and the licence notes paraphrased the rules loosely.
 - `smbus-tool ipmi-id`, `ipmi` and `edid` (ADR 0009) were not mentioned at all, so a reader could not tell

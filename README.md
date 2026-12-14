@@ -16,9 +16,9 @@ Start one driver and the stock QNX 8.0 QEMU image gets a working `/dev/i2c0`: 8 
 ## Judges in 2 minutes
 
 1. **See it on QNX.** Open [`results/qnx/s3-e2e.txt`](results/qnx/s3-e2e.txt) and
-   [`results/qnx/s4-robust.txt`](results/qnx/s4-robust.txt): recorded runs on QNX 8.0, each starting with a
-   `target:` line built from the target's `uname -s`, `-r` and `-m` and the commit it was built from, each
-   step ending in a `PASS` line.
+   [`results/qnx/s4-robust.txt`](results/qnx/s4-robust.txt): recorded runs on QNX 8.0, each with a
+   `target:` line near the top built from the target's `uname -s`, `-r` and `-m`, a `source:` line naming the
+   commit it was built from, and each step ending in a `PASS` line.
 2. **Run the tests without QNX** on any Linux machine with `gcc`, `make` and Python 3:
    `git clone https://github.com/aimanmalib/qnx-smbus && cd qnx-smbus && bash scripts/gerbang-ujian.sh`
 3. **Read the driver.** The whole DDK glue is one file, [`src/qnx/smb_piix4.c`](src/qnx/smb_piix4.c); the
@@ -87,8 +87,9 @@ fails with `I2C_STATUS_ERROR` and a log line instead of being faked
 
 ## See it run
 
-These are cut from the recorded runs in [`results/qnx/`](results/qnx/); each file starts with a
-`target:` line built from the target's `uname -s`, `-r` and `-m`, and the commit it was built from.
+These are cut from the recorded runs in [`results/qnx/`](results/qnx/). Each file names the commit it
+was built from on a `source:` line; `s2`, `s3` and `s4` also have a `target:` line near the top, built from
+the target's `uname -s`, `-r` and `-m`, and `s5-libsecpol.txt` starts with the target's `uname -a`.
 
 A client loops over 0x50 while the driver gets `SIGKILL`. The client stops with an error instead of
 hanging; the restarted driver serves the same bytes.
