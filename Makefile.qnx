@@ -7,22 +7,25 @@ QCC     ?= qcc
 VARIANT ?= gcc_ntox86_64
 CFLAGS  := -V$(VARIANT) -std=gnu11 -O2 -Wall -Wextra -Werror -Isrc/core -Isrc/qnx
 LDLIBS  := -li2c-master -lsecpol -lpci
+# ssif.c is a tool-only module: the driver is built without it (docs/decisions/0009).
+DRIVER_SRC := $(filter-out src/core/ssif.c,$(wildcard src/core/*.c)) $(wildcard src/qnx/*.c)
 OUT     := build/qnx-cross
 
 .PHONY: all clean
 all: $(OUT)/smb-piix4 $(OUT)/i2c-probe $(OUT)/smbus-tool
 
-$(OUT)/smb-piix4: $(wildcard src/core/*.c src/qnx/*.c src/core/*.h src/qnx/*.h)
+$(OUT)/smb-piix4: $(DRIVER_SRC) $(wildcard src/core/*.h src/qnx/*.h)
 	@mkdir -p $(OUT)
-	$(QCC) $(CFLAGS) -o $@ $(wildcard src/core/*.c src/qnx/*.c) $(LDLIBS)
+	$(QCC) $(CFLAGS) -o $@ $(DRIVER_SRC) $(LDLIBS)
 
 $(OUT)/i2c-probe: tools/i2c-probe.c
 	@mkdir -p $(OUT)
 	$(QCC) $(CFLAGS) -o $@ $<
 
-$(OUT)/smbus-tool: tools/smbus-tool.c tools/smbt_io.c tools/smbt_io.h src/core/smbt_fmt.c src/core/smbt_fmt.h src/core/config.h
+TOOL_SRC := tools/smbus-tool.c tools/smbt_io.c tools/smbt_ipmi.c src/core/smbt_fmt.c src/core/ssif.c
+$(OUT)/smbus-tool: $(TOOL_SRC) tools/smbt_io.h tools/smbt_ipmi.h src/core/smbt_fmt.h src/core/ssif.h src/core/config.h
 	@mkdir -p $(OUT)
-	$(QCC) $(CFLAGS) -Itools -o $@ tools/smbus-tool.c tools/smbt_io.c src/core/smbt_fmt.c
+	$(QCC) $(CFLAGS) -Itools -o $@ $(TOOL_SRC)
 
 clean:
 	rm -rf $(OUT)

@@ -12,6 +12,9 @@
  *     dump <addr>                       all 256 offsets
  *     eeprom-write <addr> <file> [off]  write a file, then read it back
  *     bus-reset                         DCMD_I2C_BUS_RESET
+ *     ipmi-id [addr]                    IPMI Get Device ID over SSIF (0x10)
+ *     ipmi <addr> <netfn> <cmd> [byte...]   any IPMI request over SSIF
+ *     edid <addr>                       read and decode an EDID block
  *     loop <addr> <off> <n> <count>     re-read n bytes count times (0 = until
  *                                       an error); every read must match the first
  *   -x  print read data as "0x.. 0x.." (accepted back by write)
@@ -32,6 +35,7 @@
 #include "config.h"
 #include "smbt_fmt.h"
 #include "smbt_io.h"
+#include "smbt_ipmi.h"
 
 #define EXIT_XFER  SMBT_EXIT_XFER
 #define EXIT_USAGE SMBT_EXIT_USAGE
@@ -46,7 +50,9 @@ static int usage(void)
             "  info | scan | bus-reset\n"
             "  read <addr> <off> [n]       write <addr> <off> <byte>... | -s <text>\n"
             "  dump <addr>                 eeprom-write <addr> <file> [off]\n"
-            "  loop <addr> <off> <n> <count>   (count 0 = until an error)\n");
+            "  loop <addr> <off> <n> <count>   (count 0 = until an error)\n"
+            "  ipmi-id [addr]              ipmi <addr> <netfn> <cmd> [byte...]\n"
+            "  edid <addr>\n");
     return EXIT_USAGE;
 }
 
@@ -299,6 +305,12 @@ int main(int argc, char *argv[])
         rc = cmd_eeprom_write(nargs, args);
     } else if (strcmp(cmd, "loop") == 0) {
         rc = cmd_loop(nargs, args);
+    } else if (strcmp(cmd, "ipmi-id") == 0) {
+        rc = smbt_cmd_ipmi_id(nargs, args);
+    } else if (strcmp(cmd, "ipmi") == 0) {
+        rc = smbt_cmd_ipmi(nargs, args);
+    } else if (strcmp(cmd, "edid") == 0) {
+        rc = smbt_cmd_edid(nargs, args);
     } else if (strcmp(cmd, "bus-reset") == 0 && nargs == 0) {
         rc = cmd_bus_reset();
     } else {

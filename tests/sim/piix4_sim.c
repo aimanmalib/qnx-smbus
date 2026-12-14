@@ -24,6 +24,9 @@ struct piix4_sim {
     unsigned busy_left;              /* status reads until completion */
     uint8_t done_bits;               /* status bits latched at completion */
     unsigned kills, starts, status_reads, last_prot, last_addr;
+    struct piix4_sim_dev devs[PIIX4_SIM_DEVS_MAX];
+    unsigned dev_addr[PIIX4_SIM_DEVS_MAX];
+    unsigned ndevs;
 };
 
 static int eeprom_index(unsigned addr)
@@ -32,6 +35,78 @@ static int eeprom_index(unsigned addr)
         return (int)(addr - SIM_EEPROM_FIRST);
     }
     return -1;
+}
+
+static const struct piix4_sim_dev *find_dev(const struct piix4_sim *s, unsigned addr)
+{
+    for (unsigned i = 0; i < s->ndevs; i++) {
+        if (s->dev_addr[i] == addr) {
+            return &s->devs[i];
+        }
+    }
+    return NULL;
+}
+
+/* The same transaction against an attached device: write phase (address,
+ * command, data), then for reads a repeated start and the read phase. */
+static uint8_t execute_dev(struct piix4_sim *s, const struct piix4_sim_dev *d, unsigned prot, int rd)
+{
+    uint8_t w[2u + SMB_CFG_BLOCK_MAX];
+    unsigned wn = 0u, rn = 0u;
+    uint8_t *r[2] = { &s->reg[PIIX4_SMBHSTDAT0], &s->reg[PIIX4_SMBHSTDAT1] };
+    w[wn++] = s->reg[PIIX4_SMBHSTCMD];
+    switch (prot) {
+    case PIIX4_PROT_QUICK:
+        return (rd || d->write(d->ctx, w, 0u) == 0) ? PIIX4_STS_INTR : PIIX4_STS_DEV_ERR;
+    case PIIX4_PROT_BYTE:
+        if (rd) {
+            return d->read(d->ctx, r[0]) == 0 ? PIIX4_STS_INTR : PIIX4_STS_DEV_ERR;
+        }
+        break;
+    case PIIX4_PROT_BYTE_DATA:
+    case PIIX4_PROT_WORD_DATA:
+        rn = (prot == PIIX4_PROT_BYTE_DATA) ? 1u : 2u;
+        for (unsigned i = 0; !rd && i < rn; i++) {
+            w[wn++] = *r[i];
+        }
+        break;
+    case PIIX4_PROT_BLOCK:
+        if (!rd) {
+            unsigned n = s->reg[PIIX4_SMBHSTDAT0];
+            if (n == 0u || n > SMB_CFG_BLOCK_MAX) {
+                return PIIX4_STS_DEV_ERR;
+            }
+            w[wn++] = (uint8_t)n;
+            memcpy(w + wn, s->blk, n);
+            wn += n;
+        }
+        break;
+    default:
+        return PIIX4_STS_DEV_ERR;
+    }
+    if (d->write(d->ctx, w, wn) != 0) {
+        return PIIX4_STS_DEV_ERR;
+    }
+    if (!rd) {
+        return PIIX4_STS_INTR;
+    }
+    if (prot == PIIX4_PROT_BLOCK) {
+        uint8_t n = 0u;
+        if (d->read(d->ctx, &n) != 0) {
+            return PIIX4_STS_DEV_ERR;
+        }
+        *r[0] = n;
+        for (unsigned i = 0; i < n && i < SMB_CFG_BLOCK_MAX; i++) {
+            (void)d->read(d->ctx, &s->blk[i]);
+        }
+        return PIIX4_STS_INTR;
+    }
+    for (unsigned i = 0; i < rn; i++) {
+        if (d->read(d->ctx, r[i]) != 0) {
+            return PIIX4_STS_DEV_ERR;
+        }
+    }
+    return PIIX4_STS_INTR;
 }
 
 /* Run the bus side of a transaction against the EEPROM model. Returns the
@@ -50,7 +125,8 @@ static uint8_t execute(struct piix4_sim *s, unsigned prot)
         return PIIX4_STS_FAILED;
     }
     if (e < 0) {
-        return PIIX4_STS_DEV_ERR;
+        const struct piix4_sim_dev *d = find_dev(s, add >> 1);
+        return d != NULL ? execute_dev(s, d, prot, rd) : PIIX4_STS_DEV_ERR;
     }
     uint8_t *m = s->mem[e];
     uint8_t *p = &s->ptr[e];
@@ -216,6 +292,17 @@ struct piix4_sim *piix4_sim_new(unsigned base)
 }
 
 void piix4_sim_free(struct piix4_sim *sim) { free(sim); }
+
+int piix4_sim_attach(struct piix4_sim *sim, unsigned addr, const struct piix4_sim_dev *dev)
+{
+    if (dev == NULL || dev->write == NULL || dev->read == NULL || addr > 0x7fu ||
+        eeprom_index(addr) >= 0 || find_dev(sim, addr) != NULL || sim->ndevs >= PIIX4_SIM_DEVS_MAX) {
+        return -1;
+    }
+    sim->devs[sim->ndevs] = *dev;
+    sim->dev_addr[sim->ndevs++] = addr;
+    return 0;
+}
 const struct smb_hw *piix4_sim_hw(struct piix4_sim *sim) { return &sim->hw; }
 void piix4_sim_set_fault(struct piix4_sim *sim, int fault)
 {

@@ -13,7 +13,6 @@ cd "$(dirname "$0")/.."
 PORT=${1:-0x700}
 UNIT=0
 BIN=build/qnx
-EXPECT_DEVICES="0x50 0x51 0x52 0x53 0x54 0x55 0x56 0x57"
 TEXT_ADDR=0x50
 TEXT_OFF=0x00
 TEXT="qnx-smbus e2e"
@@ -24,28 +23,9 @@ EMPTY_ADDR=0x30
 RESERVED_ADDR=0x7f
 . scripts/qnx-driver.sh
 
-FAILS=0
-STEPS=0
-check() { STEPS=$((STEPS + 1)); if [ "$1" = 0 ]; then echo "PASS $2"; else echo "FAIL $2"; FAILS=$((FAILS + 1)); fi; }
-# Run smbus-tool as root (/dev/i2c0 is root 0660), show it, keep OUT and RC.
-tool() {
-    echo "\$ smbus-tool $*"
-    OUT=$(sudo -n "$BIN/smbus-tool" -d "$DEV" "$@" 2>&1)
-    RC=$?
-    [ -n "$OUT" ] && echo "$OUT"
-    echo "[rc=$RC]"
-}
 count_of() { set -- $1; echo $#; }
 
-echo "# qnx-smbus end-to-end (smb-piix4 + smbus-tool)"
-echo "target: qnx-target ($(uname -s) $(uname -r) $(uname -m))"
-echo "source: $(cat .source-rev 2>/dev/null || echo unknown)"
-echo "fingerprint (cksum):"
-cksum "$BIN/smb-piix4" "$BIN/smbus-tool" | sed "s|$(pwd)/||"
-echo
-if [ -e "$DEV" ]; then
-    echo "ABORT: $DEV already exists; not replacing another driver"; exit 100
-fi
+run_header "qnx-smbus end-to-end (smb-piix4 + smbus-tool)"
 
 echo "## 1. start the driver"
 driver_start; check $? "driver start (pid ${PID:-none}, $DEV)"
@@ -54,9 +34,7 @@ tool info; check $RC "driver info"
 
 echo
 echo "## 2. scan"
-tool scan
-case "$OUT" in *"found 8 device(s): $EXPECT_DEVICES") ok=0 ;; *) ok=1 ;; esac
-check $ok "scan 8 devices ($EXPECT_DEVICES)"
+scan_eeproms
 
 echo
 echo "## 3. write a string, read it back"
@@ -110,11 +88,7 @@ rm -f "$FILE_BIN"
 
 echo
 echo "## 8. stop (by recorded pid)"
-driver_stop
-run ls $DEV
-echo "\$ pidin | grep smb-piix4"
-if pidin 2>&1 | grep '[s]mb-piix4'; then ok=1; else echo "(no smb-piix4 running)"; ok=0; fi
-check $ok "driver stopped, $DEV removed"
+stop_and_check
 
 echo
 echo "RESULT: $((STEPS - FAILS))/$STEPS steps passed"

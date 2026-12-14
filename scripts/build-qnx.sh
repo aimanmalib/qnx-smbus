@@ -19,8 +19,14 @@ done
 mkdir -p "$OUT"
 CFLAGS="-std=gnu11 -O2 -Wall -Wextra -Werror -Isrc/core -Isrc/qnx -isystem $SDK/usr/include"
 
-"$CC" $CFLAGS -o "$OUT/smb-piix4" src/core/*.c src/qnx/*.c \
+# The driver: every core file except the tool-only message module ssif.c, so
+# the driver binary is built from the same sources as before smbus-tool
+# learned IPMI and EDID (docs/decisions/0009).
+DRIVER_CORE=$(for f in src/core/*.c; do [ "$f" = src/core/ssif.c ] || echo "$f"; done)
+# shellcheck disable=SC2086
+"$CC" $CFLAGS -o "$OUT/smb-piix4" $DRIVER_CORE src/qnx/*.c \
     "$SDK/x86_64/lib/libi2c-master.a" "$SECPOL" -L"$SDK/x86_64/lib" -lpci
 "$CC" $CFLAGS -o "$OUT/i2c-probe" tools/i2c-probe.c
-"$CC" $CFLAGS -o "$OUT/smbus-tool" tools/smbus-tool.c tools/smbt_io.c src/core/smbt_fmt.c -Itools
+"$CC" $CFLAGS -o "$OUT/smbus-tool" tools/smbus-tool.c tools/smbt_io.c tools/smbt_ipmi.c \
+    src/core/smbt_fmt.c src/core/ssif.c -Itools
 echo "build-qnx: $OUT/smb-piix4 $OUT/i2c-probe $OUT/smbus-tool"

@@ -7,6 +7,10 @@
 - `-U uid:gid`: run without root after start-up, keeping only the `io`, `pathspace` and `public_channel`
   abilities.
 - `smbus-tool`: `info`, `scan`, `read`, `write`, `dump`, `eeprom-write`, `loop`, `bus-reset`.
+- `smbus-tool ipmi-id`, `ipmi` and `edid`: a second kind of device through the unchanged driver - IPMI over
+  SSIF to a BMC and an EDID display (`src/core/ssif.c`, ADR 0009), host-tested against both devices added to
+  the simulator; `scripts/second-device-qnx.sh` records the run on QNX, and `scripts/e2e-qnx.sh` accepts other
+  devices next to the EEPROMs.
 - Host tests: portable protocol core against a PIIX4 register simulator, including a threaded test.
 - Submission gallery: eight 3:2 PNGs from the recorded runs (`docs/gallery/devpost/`) and the form sheet
   `docs/hantar/BORANG.md` with their captions.
