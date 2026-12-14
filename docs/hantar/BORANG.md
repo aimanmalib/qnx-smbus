@@ -2,7 +2,7 @@
 
 This sheet follows the QNX Global Hackathon form on Devpost, steps 1 and 2. Long texts live in
 [`HANTAR.md`](HANTAR.md), so each text has one source; this sheet says which file or section goes in which field.
-`tests/test_borang.py` checks the gallery table against `docs/gallery/devpost/gallery.json`.
+The gallery table is copied from `docs/gallery/devpost/gallery.json`, in the same order.
 
 ## Step 1: Project overview
 

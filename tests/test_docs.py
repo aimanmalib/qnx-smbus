@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """README, tutorial and figures must match the recorded QNX runs."""
 import importlib.util
+import json
 import re
 import unittest
 from pathlib import Path
@@ -73,6 +74,19 @@ class DocsTest(unittest.TestCase):
         for doc in DOCS + sorted((ROOT / "docs" / "media").glob("*.svg")):
             with self.subTest(doc=doc.name):
                 self.assertIsNone(unit.search(doc.read_text()))
+
+
+class ReadmeVideoLink(unittest.TestCase):
+    """The header link names the published video (video/TERBIT.json) and its length."""
+
+    def test_header_video_link_matches_published_video(self):
+        head = "\n".join((ROOT / "README.md").read_text(encoding="utf-8").splitlines()[:25])
+        found = re.findall(r'▶︎ <a href="https://youtu\.be/([\w-]{11})"><b>Demo video, (\d+) min (\d+) s</b></a>', head)
+        self.assertEqual(len(found), 1)
+        rec = json.loads((ROOT / "video" / "TERBIT.json").read_text(encoding="utf-8"))
+        minutes, seconds = divmod(round(rec["tempoh"]), 60)
+        self.assertEqual(found[0], (rec["id"], str(minutes), str(seconds)))
+        self.assertIn('<a href="#see-it-run">Terminal demo</a>', head)
 
 
 if __name__ == "__main__":

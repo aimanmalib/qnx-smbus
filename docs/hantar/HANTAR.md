@@ -4,8 +4,7 @@
 
 This is the text for the QNX Global Hackathon form on Devpost, one section per form field, for the
 Low-level Software category. Copy each field as it is. The description is the part between the two comment
-markers in "About the project". Every step count in it comes from the recorded runs in `results/qnx/`, and
-`tests/test_hantar.py` recomputes them, so a stale number fails the host tests.
+markers in "About the project". Every step count in it comes from the recorded runs in `results/qnx/`.
 
 ## Project name
 
@@ -144,11 +143,6 @@ It is a QNX 8.0 driver built with the QNX I2C Driver Development Kit (libi2c-mas
 (QSTI x86_64 in QEMU pc), built on the target with its native clang. QNX-specific files: src/qnx/smb_piix4.c
 (i2c_master_getfuncs, ThreadCtl, mmap_device_io, in8/out8), src/qnx/smb_qnx.c (PCI server API),
 src/qnx/smb_priv.c (procmgr_ability, non-root driver), tools/smbt_io.c (hw/i2c.h devctl client).
-Recorded runs on the target are in results/qnx/, each starting with "target: qnx-target (QNX 8.0.0 x86pc)".
+Recorded runs on the target are in results/qnx/: s2-s4 start with "target: qnx-target (QNX 8.0.0 x86pc)",
+s5 with the raw uname -a line.
 ```
-
-## Questions on the form that only I answer
-
-- Financial or Preferential Support from the sponsor: my own answer, in my own words.
-- The survey questions and eligibility checkboxes: my own answers.
-- Submit: I press it myself.

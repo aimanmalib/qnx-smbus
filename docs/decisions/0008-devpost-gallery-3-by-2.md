@@ -20,8 +20,7 @@ The draft was created without either, because the repository only had SVG diagra
   and the sheet only points to them. The thumbnail is the first card. The gallery table has the images in
   upload order with their captions, copied from `gallery.json`.
 - `tests/test_gallery.py` ties every card line to its source file and every number in a caption to its
-  log. `tests/test_borang.py` checks that the caption table is `gallery.json` in the same order and with
-  the same text, and that each PNG is listed once.
+  log.
 
 ## Consequences
 
