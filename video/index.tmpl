@@ -58,10 +58,10 @@
       #s-run .term { position: absolute; left: 48px; top: 48px; width: 1404px; height: 872px; border: 2px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--ink); }
       #s-run .rail { position: absolute; left: 1492px; top: 48px; width: 380px; height: 872px; }
       .rail .rec { font: 500 28px/1.3 var(--sans); color: var(--dim); }
-      .state { margin-top: 26px; }
+      .state { margin-top: 18px; }
       .state small { display: block; font: 500 28px/1 var(--sans); color: var(--dim); }
       .state strong { display: block; margin-top: 10px; font: 500 34px/1.06 var(--mono); color: var(--dim); }
-      .vbus { position: relative; margin-top: 30px; height: 466px; }
+      .vbus { position: relative; margin-top: 24px; height: 412px; }
       .vbus .wire { position: absolute; top: 0; bottom: 0; width: 4px; background: var(--copper); }
       .vbus .w1 { left: 24px; } .vbus .w2 { left: 44px; opacity: .55; }
       .vchip { position: absolute; left: 44px; display: flex; align-items: center; }
@@ -70,6 +70,15 @@
                    display: flex; align-items: center; justify-content: center; font: 500 28px/1 var(--mono); color: var(--dim); }
       .vchip em { margin-left: 16px; font: 500 28px/1.1 var(--mono); font-style: normal; color: var(--text); white-space: nowrap; }
       #nack div { border-style: dashed; }
+
+      /* host clip: same frame as the take, the rail says where it runs */
+      #s-host .term { position: absolute; left: 48px; top: 48px; width: 1404px; height: 872px; border: 2px dashed var(--dim); border-radius: 14px; overflow: hidden; background: var(--ink); }
+      #s-host .rail { position: absolute; left: 1492px; top: 48px; width: 380px; }
+      #s-host .where { font: 600 40px/1.15 var(--sans); color: var(--text); }
+      #s-host p { margin-top: 20px; font: 500 30px/1.3 var(--sans); color: var(--copper); }
+      #s-host ul { margin-top: 34px; list-style: none; border-top: 2px solid var(--line); }
+      #s-host li { padding: 16px 0; border-bottom: 2px solid var(--line); font: 500 28px/1.3 var(--sans); color: var(--dim); }
+      #host { position: absolute; left: 50px; top: 50px; width: 1400px; height: 868px; object-fit: contain; object-position: left top; z-index: 5; }
 
       /* scene 4 */
       #s-core h2 { position: absolute; left: 160px; top: 150px; width: 1500px; font: 600 72px/1.1 var(--sans); letter-spacing: -0.02em; }
@@ -133,21 +142,32 @@
           <div class="state"><small>/dev/i2c0</small><strong id="st-dev">absent</strong></div>
           <div class="state"><small>smb-piix4</small><strong id="st-drv">not running</strong></div>
           <div class="state"><small>0x50, first bytes</small><strong id="data50">unknown</strong></div>
+          <div class="state"><small>{{loop_l}}</small><strong id="st-loop">{{loop_0}}</strong></div>
           <div class="vbus">
             <div class="wire w1"></div><div class="wire w2"></div>
             <div class="vchip" style="top:0px"><i></i><div>0x50</div></div>
-            <div class="vchip" style="top:52px"><i></i><div>0x51</div></div>
-            <div class="vchip" style="top:104px"><i></i><div>0x52</div></div>
-            <div class="vchip" style="top:156px"><i></i><div>0x53</div></div>
-            <div class="vchip" style="top:208px"><i></i><div>0x54</div></div>
-            <div class="vchip" style="top:260px"><i></i><div>0x55</div></div>
-            <div class="vchip" style="top:312px"><i></i><div>0x56</div></div>
-            <div class="vchip" style="top:364px"><i></i><div>0x57</div></div>
-            <div class="vchip" id="nack" style="top:424px"><i></i><div>0x30</div><em>NACK</em></div>
+            <div class="vchip" style="top:46px"><i></i><div>0x51</div></div>
+            <div class="vchip" style="top:92px"><i></i><div>0x52</div></div>
+            <div class="vchip" style="top:138px"><i></i><div>0x53</div></div>
+            <div class="vchip" style="top:184px"><i></i><div>0x54</div></div>
+            <div class="vchip" style="top:230px"><i></i><div>0x55</div></div>
+            <div class="vchip" style="top:276px"><i></i><div>0x56</div></div>
+            <div class="vchip" style="top:322px"><i></i><div>0x57</div></div>
+            <div class="vchip" id="nack" style="top:370px"><i></i><div>0x30</div><em>NACK</em></div>
           </div>
         </div>
       </div>
       <video id="take" class="clip" src="assets/term.mp4" data-start="28.6" data-duration="{{take_len}}" data-media-start="{{media_start}}" data-track-index="10" muted playsinline></video>
+
+      <div id="s-host" class="clip scene" data-start="{{host_at}}" data-duration="{{host_len}}" data-track-index="1" data-track-kind="graphics">
+        <div class="term"></div>
+        <div class="rail">
+          <div class="where">{{host_a}}</div>
+          <p>{{host_b}}</p>
+          <ul><li>{{host_1}}</li><li>{{host_2}}</li></ul>
+        </div>
+      </div>
+      <video id="host" class="clip" src="assets/host.mp4" data-start="{{host_at}}" data-duration="{{host_len}}" data-media-start="0" data-track-index="11" muted playsinline></video>
 
       <div id="s-core" class="clip scene" data-start="{{core_at}}" data-duration="14" data-track-index="1" data-track-kind="graphics">
         <h2>{{core_a}}</h2>
@@ -177,7 +197,7 @@
     <script>
       window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
-      const E = { up: {{e_up}}, scan: {{e_scan}}, read: {{e_read}}, user: {{e_user}}, gone: {{e_gone}}, back: {{e_back}}, nack: {{e_nack}}, start: {{e_start}}, restart: {{e_restart}} };
+      const E = { loop: {{e_loop}}, stopped: {{e_stopped}}, again: {{e_again}}, up: {{e_up}}, scan: {{e_scan}}, read: {{e_read}}, user: {{e_user}}, gone: {{e_gone}}, back: {{e_back}}, nack: {{e_nack}}, start: {{e_start}}, restart: {{e_restart}} };
       const C = { copper: "#e39b5b", green: "#7cc49a", red: "#e07a6c", text: "#d6dde4", dim: "#8b98a5", line: "#2a3542" };
 
       // scene 1: the one drawn moment, the bus lines run out from the controller; the chips stay unknown
@@ -199,6 +219,9 @@
       on("#st-drv", E.user, { color: C.copper, textContent: "uid 1000, not root" });
       on("#st-dev", E.gone, { color: C.red, textContent: "gone" });
       on("#st-drv", E.gone, { color: C.red, textContent: "killed" });
+      on("#st-loop", E.loop, { color: C.copper, textContent: "{{loop_1}}" });
+      on("#st-loop", E.stopped, { color: C.red, textContent: "{{loop_2}}" });
+      on("#st-loop", E.again, { color: C.green, textContent: "{{loop_3}}" });
       on("#st-drv", E.restart, { color: C.text, textContent: "started again" });
       on("#st-dev", E.back, { color: C.green, textContent: "present" });
       tl.fromTo("#data50", { color: C.copper }, { color: C.text, duration: 1.2, immediateRender: false }, E.back);

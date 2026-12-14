@@ -30,3 +30,7 @@
   near the top and `s5` starts with `uname -a`.
 - README `## Why` and the form's Potential Impact say who uses the driver (SPD and board-ID EEPROMs,
   IPMI over SSIF, CI without a board) and why QNX, citing the non-root and driver-kill steps in `s4-robust.txt`.
+- Demo video sources v2 (ADR 0011): a new take where a looping client is running when the driver is killed
+  with `kill -9`, ends with an error, and a second client reads the same bytes 20 times with no mismatch
+  after the restart; a labelled host clip runs the SSIF and EDID tests against the register model. `play.sh`
+  braces each typed line so a trailing `&` returns. The published video link is unchanged until the upload.

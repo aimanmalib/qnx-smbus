@@ -9,9 +9,12 @@
   {"name": "write", "text": "byte(s) to 0x50"},
   {"name": "read", "text": "|hello from QNX|"},
   {"name": "user", "text": "1000       1000"},
+  {"name": "loop", "text": "loop.log 2>&1 &"},
   {"name": "kill", "text": "kill -9"},
+  {"name": "stopped", "text": "stopped by an error"},
   {"name": "gone", "text": "No such file or directory"},
   {"name": "restart", "text": "smb-piix4 -p 0x700"},
+  {"name": "again", "text": "0 mismatch(es)"},
   {"name": "back", "text": "|hello from QNX|"},
   {"name": "nack", "text": "no device acknowledged"}
  ]

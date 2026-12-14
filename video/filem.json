@@ -1,6 +1,6 @@
 {
  "_nota": "Demo video values that change without touching code: length, where each spoken line starts (s), caption size, the words on screen ({{key}} in index.tmpl) and how the terminal take is placed (take: idle cap, speed, media start, film start). The e_* times and take_len are written by video/cast_events.py from the recorded take; do not edit them by hand. Rebuild with the private video tool (not part of this repo) after a change.",
- "tempoh": 134.4,
+ "tempoh": 154.4,
  "sari": {
   "maks_perkataan": 8,
   "tanpa": [
@@ -22,39 +22,51 @@
   },
   {
    "id": "start",
-   "mula": 41.6
+   "mula": 41.4
   },
   {
    "id": "scan",
-   "mula": 52.3
+   "mula": 52.8
   },
   {
    "id": "write",
-   "mula": 62.0
+   "mula": 63.6
   },
   {
    "id": "user",
-   "mula": 72.0
+   "mula": 70.5
+  },
+  {
+   "id": "loop",
+   "mula": 79.2
   },
   {
    "id": "kill",
-   "mula": 81.0
+   "mula": 86.6
   },
   {
    "id": "back",
-   "mula": 97.0
+   "mula": 93.0
+  },
+  {
+   "id": "still",
+   "mula": 102.9
   },
   {
    "id": "nack",
-   "mula": 104.0
+   "mula": 110.0
+  },
+  {
+   "id": "host",
+   "mula": 115.6
   },
   {
    "id": "core",
-   "mula": 108.9
+   "mula": 129.0
   },
   {
    "id": "tutup",
-   "mula": 123.0
+   "mula": 143.0
   }
  ],
  "teks": {
@@ -86,25 +98,39 @@
   "lesen": "Apache-2.0. The QNX SDP is not included.",
   "kredit": "Recorded on a QNX 8.0 quick-start target in QEMU. QNX is a trademark of BlackBerry Limited.",
   "label_ai": "",
-  "e_pci": "34.32",
-  "e_nodev": "37.81",
-  "e_start": "41.59",
-  "e_up": "49.84",
-  "e_scan": "54.26",
-  "e_write": "61.92",
-  "e_read": "67.11",
-  "e_user": "74.13",
-  "e_kill": "77.10",
-  "e_gone": "83.90",
-  "e_restart": "89.19",
-  "e_back": "100.98",
-  "e_nack": "106.72",
-  "take_len": "79.33",
-  "core_at": "108.4",
-  "run_len": "79.8",
-  "end_at": "122.4",
+  "loop_l": "smbus-tool loop",
+  "loop_0": "not started",
+  "loop_1": "reading",
+  "loop_2": "stopped: error",
+  "loop_3": "0 mismatches",
+  "host_a": "Host test",
+  "host_b": "Against the register model, not the QNX target.",
+  "host_1": "An IPMI controller (BMC) over SSIF, next to the EEPROMs",
+  "host_2": "A display's EDID block",
+  "e_pci": "34.20",
+  "e_nodev": "38.23",
+  "e_start": "43.21",
+  "e_up": "52.92",
+  "e_scan": "56.80",
+  "e_write": "62.43",
+  "e_read": "67.61",
+  "e_user": "73.44",
+  "e_kill": "82.06",
+  "e_gone": "91.31",
+  "e_restart": "94.92",
+  "e_back": "108.96",
+  "e_nack": "112.63",
+  "take_len": "85.23",
+  "core_at": "128.4",
+  "run_len": "86.0",
+  "end_at": "142.4",
   "end_len": "12",
-  "media_start": "4"
+  "media_start": "4",
+  "e_loop": "78.14",
+  "e_stopped": "87.88",
+  "e_again": "104.65",
+  "host_at": "114.6",
+  "host_len": "13.8"
  },
  "take": {
   "idle": 1.2,

@@ -1,14 +1,14 @@
 {
- "masa": "2026-12-12T00:23:46Z",
+ "masa": "2026-12-14T22:58:18Z",
  "mp4": "video/demo.mp4",
- "sha256_mp4": "8e9dc65611892bf7c4e14a9ea0f52f0c63629d587c6114e4facb48c20afe184f",
- "bait_mp4": 7370454,
+ "sha256_mp4": "b751ff468fe820e7419c913a63ae5f006e6587932c49924cf32740dbbd8e3eff",
+ "bait_mp4": 8917208,
  "ukur": {
   "fail": "video/demo.mp4",
-  "tempoh_video": 134.4,
-  "tempoh_audio": 134.4,
+  "tempoh_video": 154.4,
+  "tempoh_audio": 154.393,
   "lufs": -16.5,
-  "puncak_dbtp": -3.2,
+  "puncak_dbtp": -2.7,
   "lebar": 1920,
   "tinggi": 1080,
   "semak": {
@@ -20,7 +20,7 @@
  },
  "sebelum": {
   "lufs": -14.4,
-  "puncak_dbtp": -1.1
+  "puncak_dbtp": 0.3
  },
  "narasi": [
   {
@@ -52,16 +52,28 @@
    "sha256": "fb26569bd2d4d53024f12fe1be45c5849c91ec9baa5c8a417b6627c34843ee96"
   },
   {
+   "id": "loop",
+   "sha256": "ee0a7167286e7d9217c5baa51faed3db8985f74a52ba9a3709869dbfe57cc1ab"
+  },
+  {
    "id": "kill",
-   "sha256": "71d90b4019e383e1b25220d49cae08356ea5f85ec0fcf9d9702f43b5e78f2865"
+   "sha256": "06ad04bbb89070683e7f80c4e5a6df1f4188b4688ea02150036769d4acc37e3b"
   },
   {
    "id": "back",
-   "sha256": "f91fb11e1d1f85faa267e3969e3e76d98c01bbb17ef9d998b1145636fb06dd69"
+   "sha256": "c3c40372cbb8a87e1f6d9fd96279c61befef86a9068742f0637239ebaea5e9f2"
+  },
+  {
+   "id": "still",
+   "sha256": "19fcea4c5601b2b8f979cd157dcf25ba9f869450cdba9667dca8fa7c4c3da507"
   },
   {
    "id": "nack",
    "sha256": "dc3d82f9f1138263ffbeb658673e65a1d43167479366bd9c33d56d7cd856ef9f"
+  },
+  {
+   "id": "host",
+   "sha256": "31186909d65463d18134de22d31f21f59582e3c278590f750082ecd16b8ecd58"
   },
   {
    "id": "core",
@@ -75,7 +87,7 @@
  "hyperframes": "0.9.52",
  "filem": {
   "fail": "video/filem.json",
-  "sha256": "5acd296a499f933aeb3a1ec4dd31acefa18f8114abe09bd24db2331780be9427"
+  "sha256": "71e56cb82b4c4389ffc9d620a0c038670017738cb9469e1148dc87f6210aed5f"
  },
  "tema": {
   "fail": [],

@@ -1,7 +1,8 @@
 # Terminal take of the demo video (video/record.sh plays it with video/play.sh). Each line is
 # typed after the target prompt and runs, exactly as shown, in the source folder on the QNX
 # target. "@pause N" waits on camera, "@mark NAME" records where a scene cuts in, "@note TEXT"
-# prints a dim comment. No line prints a duration.
+# prints a dim comment. Lines after "@host" are the host clip (PART=host): they run on the build
+# machine in the repository, against the register model, not on the target. No line prints a duration.
 @pause 1
 uname -a
 @mark pci
@@ -19,11 +20,19 @@ smbus-tool read 0x50 0x00 14
 @mark user
 pidin -p $(cat smb.pid) user | cut -c1-80
 @mark kill
+smbus-tool loop 0x50 0x00 14 0 > loop.log 2>&1 &
+@pause 1
 sudo -n kill -9 $(cat smb.pid)
+@pause 1
+cat loop.log
 ls /dev/i2c0
 sudo -n build/qnx/smb-piix4 -p 0x700 -U 1000:1000 -w smb.pid --u 0 > smb.log 2>&1 &
 @pause 2
+smbus-tool loop 0x50 0x00 14 20
 smbus-tool read 0x50 0x00 14
 @mark nack
 smbus-tool read 0x30 0x00 1
+@pause 2
+@host
+python3 -m unittest -v tests.test_ssif 2>&1 | grep -v '^Ran' | sed 's/ (.*)//'
 @pause 2

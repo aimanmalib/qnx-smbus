@@ -37,19 +37,34 @@
    "baca": "The driver runs as user one thousand, not root. It kept only the abilities it needs: I O ports, its path name, and a public channel."
   },
   {
+   "id": "loop",
+   "sari": "A client now reads the same 14 bytes over and over. Kill the driver hard while it reads.",
+   "baca": "A client now reads the same fourteen bytes, over and over. Kill the driver hard while it reads."
+  },
+  {
    "id": "kill",
-   "sari": "Now kill it hard. The device goes away.",
-   "baca": "Now kill it hard. The device goes away."
+   "sari": "The client stops with an error instead of waiting forever, and the device goes away.",
+   "baca": "The client stops with an error instead of waiting forever, and the device goes away."
   },
   {
    "id": "back",
-   "sari": "Start it again, and the bytes are still there: they live in the EEPROM, not in the driver.",
-   "baca": "Start it again, and the bytes are still there: they live in the E E PROM, not in the driver."
+   "sari": "Start the driver again. Then a new client reads the same 14 bytes 20 times and compares every read with the first.",
+   "baca": "Start the driver again. Then a new client reads the same fourteen bytes twenty times, and compares every read with the first."
+  },
+  {
+   "id": "still",
+   "sari": "No mismatch. And the text is still there: it lives in the EEPROM, not in the driver.",
+   "baca": "No mismatch. And the text is still there: it lives in the E E PROM, not in the driver."
   },
   {
    "id": "nack",
    "sari": "An address where nothing answers gives a clear error: no device acknowledged.",
    "baca": "An address where nothing answers gives a clear error: no device acknowledged."
+  },
+  {
+   "id": "host",
+   "sari": "A second kind of device. This QEMU target has none, so these are host tests: an IPMI controller over SSIF and a display's EDID, through the same SMBus core and the register model.",
+   "baca": "A second kind of device. This Q E M U target has none, so these are host tests: an I P M I controller over S S I F, and a display's E D I D, through the same S M Bus core and the register model."
   },
   {
    "id": "core",

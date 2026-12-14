@@ -8,8 +8,10 @@ What the video shows (a real run on a QNX 8.0 x86_64 target):
 - smbus-tool scan finds 8 devices at 0x50 to 0x57.
 - A string is written to the first EEPROM and read back.
 - The driver runs as uid 1000, not root, keeping only the abilities it needs.
-- The driver is killed with SIGKILL, /dev/i2c0 goes away; after a restart the data is still there.
+- A client reads the same bytes in a loop while the driver is killed with kill -9: the client ends with an error instead of waiting forever, and /dev/i2c0 goes away.
+- After a restart a second client reads the bytes 20 times with no mismatch, and the data is still there.
 - An address with no device gives a clear "no device acknowledged" error.
+- A host clip, labelled as such: the IPMI-over-SSIF and EDID tests run against the register model, because this QEMU target has no BMC or display on the bus.
 
 The SMBus protocol core is portable C11 with no QNX headers and is tested on Linux against a model of the PIIX4 registers on every push.
 
