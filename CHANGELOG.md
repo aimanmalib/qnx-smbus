@@ -26,4 +26,5 @@
 - Run headers described file by file (`s2`-`s4` have a `target:` line, `s5` starts with `uname -a`, all
   have `source:`); ADR 0003 says what the stop script does.
 - Form sheets hold only form text (owner-answer notes and internal-check mentions removed); the README video
-  link is tested against `video/TERBIT.json`, the published video; the form says `s5` starts with `uname -a`.
+  link is tested against `video/TERBIT.json`, the published video; the form says `s2`-`s4` have a `target:` line
+  near the top and `s5` starts with `uname -a`.

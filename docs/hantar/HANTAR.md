@@ -143,6 +143,6 @@ It is a QNX 8.0 driver built with the QNX I2C Driver Development Kit (libi2c-mas
 (QSTI x86_64 in QEMU pc), built on the target with its native clang. QNX-specific files: src/qnx/smb_piix4.c
 (i2c_master_getfuncs, ThreadCtl, mmap_device_io, in8/out8), src/qnx/smb_qnx.c (PCI server API),
 src/qnx/smb_priv.c (procmgr_ability, non-root driver), tools/smbt_io.c (hw/i2c.h devctl client).
-Recorded runs on the target are in results/qnx/: s2-s4 start with "target: qnx-target (QNX 8.0.0 x86pc)",
-s5 with the raw uname -a line.
+Recorded runs on the target are in results/qnx/: s2-s4 have a "target: qnx-target (QNX 8.0.0 x86pc)" line
+near the top, s5 starts with the raw uname -a line.
 ```
