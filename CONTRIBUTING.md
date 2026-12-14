@@ -9,8 +9,7 @@ Issues and pull requests are welcome, especially reports from other x86 boards a
 - A change to the protocol needs a test against the register simulator in `tests/sim/`.
 - Never commit files from the QNX SDP (headers, `libi2c-master.a`, `libpci.so`). The gate refuses them.
 - Results from a QNX target go in `results/qnx/` as functional output only: no durations, latencies or
-  bus-speed measurements. QNX asks entries not to publish evaluations of QNX's own software (forum topic
-  45882); any timing figures added later will be for qnx-smbus's own code.
+  bus-speed measurements, because the QNX license does not allow publishing benchmark results.
 - Record design decisions as a short file in `docs/decisions/`.
 
 By contributing you agree that your contribution is licensed under the Apache License 2.0.

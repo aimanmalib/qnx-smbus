@@ -24,5 +24,4 @@
   `libsecpol` is linked (`results/qnx/s5-libsecpol.txt`, `nm` on the target), the PCI and timing notes reworded
   to what the driver does (forum topic 45882), and `ipmi-id` / `ipmi` / `edid` marked host-tested (ADR 0010).
 - Run headers described file by file (`s2`-`s4` have a `target:` line, `s5` starts with `uname -a`, all
-  have `source:`); CONTRIBUTING gives the forum-topic reason for no timing figures; ADR 0003 says what the
-  stop script does.
+  have `source:`); ADR 0003 says what the stop script does.
