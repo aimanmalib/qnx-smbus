@@ -10,6 +10,10 @@ cd "$(dirname "$0")/.."
 SDK=${QNX_SDK:-$HOME/qnx-smbus/sdk}
 OUT=${1:-build/qnx}
 CC=${CC:-cc}
+# libsecpol is linked because the DDK's libi2c-master.a itself calls
+# secpol_open, secpol_resmgr_attach, secpol_transition_type and secpol_close
+# (nm output in results/qnx/s5-libsecpol.txt). The driver code in src/ does
+# not call secpol, and no security policy ships with this repository.
 SECPOL=${SECPOL_LIB:-/usr/lib/libsecpol.so.1}
 
 for f in "$SDK/usr/include/hw/i2c.h" "$SDK/usr/include/pci/pci.h" \

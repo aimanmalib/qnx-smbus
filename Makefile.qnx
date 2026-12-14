@@ -6,6 +6,9 @@
 QCC     ?= qcc
 VARIANT ?= gcc_ntox86_64
 CFLAGS  := -V$(VARIANT) -std=gnu11 -O2 -Wall -Wextra -Werror -Isrc/core -Isrc/qnx
+# -lsecpol: the DDK's libi2c-master.a calls secpol_open, secpol_resmgr_attach,
+# secpol_transition_type and secpol_close; src/ does not call secpol and no
+# policy ships here (results/qnx/s5-libsecpol.txt).
 LDLIBS  := -li2c-master -lsecpol -lpci
 # ssif.c is a tool-only module: the driver is built without it (docs/decisions/0009).
 DRIVER_SRC := $(filter-out src/core/ssif.c,$(wildcard src/core/*.c)) $(wildcard src/qnx/*.c)

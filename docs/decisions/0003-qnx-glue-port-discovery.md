@@ -20,15 +20,13 @@ glue first ran on a QNX 8.0 x86_64 target in QEMU (`pc` machine):
 **Port base is an explicit option (`-p`), PCI is a presence check.**
 `pci_device_find()` and `pci_device_attach()` through the PCI server work on
 the target and are used: the driver refuses to start when `8086:7113` is not
-present (override with `-f` for boards without a PCI server). Reading the
-configuration space with `pci_device_cfg_rd32()` from a client program
-crashed on the tested image (SIGSEGV inside the library, as root, with or
-without `PCI_HW_MODULE` set), so the driver does not read SMBBA itself.
+present (override with `-f` for boards without a PCI server). The driver
+does not read the base from configuration space; that is not implemented.
 Instead `-p <port>` is required, must be 16-byte aligned, and the register
 block is sanity-checked (`smb_probe()`: a floating bus that reads all 0xFF is
 rejected) before `/dev/i2c<unit>` is created. On QEMU `pc` the base is 0x700;
-on real boards `pci-tool -v` shows it. Reading SMBBA through the PCI API is
-the first thing to retry on a newer SDP.
+on real boards `pci-tool -v` shows it. Reading the base from configuration
+space is left as future work.
 
 **Driver options go first.** The DDK consumes its generic options (`--u`,
 `--b`) before calling `init()`. When a generic option came first on the

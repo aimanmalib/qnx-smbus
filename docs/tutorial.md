@@ -134,7 +134,10 @@ You should see:
 build-qnx: build/qnx/smb-piix4 build/qnx/i2c-probe build/qnx/smbus-tool
 ```
 
-The driver links `libi2c-master.a`, `libsecpol` and `libpci`. If you build from a host SDP instead, use
+The driver links `libi2c-master.a`, `libsecpol` and `libpci`. `libsecpol` is there because the DDK's own
+`libi2c-master.a` calls `secpol_open`, `secpol_resmgr_attach`, `secpol_transition_type` and `secpol_close`
+([`results/qnx/s5-libsecpol.txt`](../results/qnx/s5-libsecpol.txt) has the `nm` output). The driver code does
+not call secpol itself and no security policy ships with this repository. If you build from a host SDP instead, use
 `make -f Makefile.qnx` after sourcing `qnxsdp-env.sh` (provided, not the tested path).
 
 ## 6. Run it and use the bus

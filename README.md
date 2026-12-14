@@ -16,8 +16,9 @@ Start one driver and the stock QNX 8.0 QEMU image gets a working `/dev/i2c0`: 8 
 ## Judges in 2 minutes
 
 1. **See it on QNX.** Open [`results/qnx/s3-e2e.txt`](results/qnx/s3-e2e.txt) and
-   [`results/qnx/s4-robust.txt`](results/qnx/s4-robust.txt): recorded runs on QNX 8.0, each starting with the
-   target's `uname` line and the commit it was built from, each step ending in a `PASS` line.
+   [`results/qnx/s4-robust.txt`](results/qnx/s4-robust.txt): recorded runs on QNX 8.0, each starting with a
+   `target:` line built from the target's `uname -s`, `-r` and `-m` and the commit it was built from, each
+   step ending in a `PASS` line.
 2. **Run the tests without QNX** on any Linux machine with `gcc`, `make` and Python 3:
    `git clone https://github.com/aimanmalib/qnx-smbus && cd qnx-smbus && bash scripts/gerbang-ujian.sh`
 3. **Read the driver.** The whole DDK glue is one file, [`src/qnx/smb_piix4.c`](src/qnx/smb_piix4.c); the
@@ -86,8 +87,8 @@ fails with `I2C_STATUS_ERROR` and a log line instead of being faked
 
 ## See it run
 
-These are cut from the recorded runs in [`results/qnx/`](results/qnx/); each file starts with the
-`uname` line of the target and the commit it was built from.
+These are cut from the recorded runs in [`results/qnx/`](results/qnx/); each file starts with a
+`target:` line built from the target's `uname -s`, `-r` and `-m`, and the commit it was built from.
 
 A client loops over 0x50 while the driver gets `SIGKILL`. The client stops with an error instead of
 hanging; the restarted driver serves the same bytes.
@@ -208,12 +209,14 @@ GitHub Actions runs the same gate on Ubuntu. No QNX target is used in CI.
   similar register block, but the driver does not claim them and they are untested.
 - Polling, no interrupts. SMBus runs at 100 kHz standard mode, and the controller is polled with a bounded
   retry count, so a stuck bus becomes an error, never an endless loop.
-- No timing figures anywhere in this repository, because the QNX license does not allow publishing
-  benchmark results.
+- QNX asks entries not to publish evaluations of QNX's own software (forum topic 45882). This repository
+  has no timing figures; any it adds will be for qnx-smbus's own code.
 - I2C transfers with no SMBus equivalent (for example a 3-byte read without a command byte) are rejected,
   not emulated.
-- The port base is a required option. Reading it from PCI configuration space crashed inside the PCI
-  library on the tested image, so the driver only uses PCI to check that the device is present.
+- The port base is a required option (`-p`). The driver uses the PCI server only to check that `8086:7113`
+  is present; reading the base from configuration space is not implemented.
+- `smbus-tool ipmi-id`, `ipmi` and `edid` (a BMC over SSIF, a display EDID) are tested on the host only,
+  against the register model; the stock QEMU `pc` line used here has no such devices.
 - QEMU's EEPROMs start filled with zeros, so there is no real memory-module data to decode.
 
 ## Third-party code

@@ -5,8 +5,8 @@ Status: accepted
 ## Context
 
 The submission needs a video under three minutes. A screen capture typed by hand would show whatever was
-typed that day, and a mock-up would not be the driver. The QNX license also forbids publishing timing
-figures, so nothing on screen may show how long a step took.
+typed that day, and a mock-up would not be the driver. QNX also asks entries not to publish evaluations
+of QNX's own software (forum topic 45882), so nothing on screen shows how long a step took.
 
 ## Decisions
 

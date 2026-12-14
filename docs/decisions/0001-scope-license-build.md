@@ -23,8 +23,9 @@ image, so there is no `/dev/i2c*` to talk to the SMBus devices QEMU provides (ei
 4. **No GPL code.** Existing open-source PIIX4 drivers and emulators are GPL-licensed. They were
    not copied; the register model and the driver were written from the Intel 82371AB datasheet
    and the SMBus specification.
-5. **No timing figures.** The QNX licence does not allow publishing benchmark results, so this
-   project reports functional results only (devices found, data read back, error codes), never
+5. **No timing figures.** QNX asks entries not to publish evaluations of QNX's own software
+   (forum topic 45882). This repository has no timing figures; any it adds will be for qnx-smbus's
+   own code. The project reports functional results only (devices found, data read back, error codes), never
    measured durations or bus speeds.
 6. **Two build paths.** The verified path compiles natively on a QNX 8.0 x86_64 target with the
    on-board `cc` against a copy of the SDP headers and libraries. A `qcc` makefile for building

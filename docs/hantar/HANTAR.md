@@ -43,6 +43,7 @@ and a Raspberry Pi 4 example. I wanted a complete DDK driver for a controller ev
 `smb-piix4` is a QNX I2C DDK driver for the PIIX4 SMBus controller. Start it and `/dev/i2c0` appears; any
 QNX program can then use the standard `hw/i2c.h` devctl API. `smbus-tool` is the client: `scan`, `read`,
 `write`, `dump`, `eeprom-write` with read-back, and `loop`, which counts any byte that changes.
+`ipmi-id`, `ipmi` and `edid` (a BMC over SSIF, a display EDID) are tested on the host only.
 
 PIIX4 speaks SMBus, not raw I2C. Every I2C request with an SMBus equivalent (quick, byte, byte-data,
 word-data, block) is mapped onto it; anything else is refused with `I2C_STATUS_ERROR` and a log line
@@ -82,23 +83,23 @@ library:
 
 ## Challenges I ran into
 
-Reading the SMBus base with `pci_device_cfg_rd32()` crashed inside the PCI library on the tested image, so
-the port base is now an option, checked before start. A DDK
-option placed first mangled the driver's arguments, so driver options go first and the parser is strict.
-The DDK does not call `fini()` on `SIGTERM`, so scripts stop the driver by its recorded process id. Both
-findings are in `docs/decisions/0003-qnx-glue-port-discovery.md`.
+The driver takes the port base as an option and uses the PCI server only to check that `8086:7113` is
+present; reading the base from configuration space is not implemented, and `smb_probe()` refuses a wrong
+base before start. Driver options go first and the parser is strict. Scripts stop the driver by its
+recorded process id. The choices are in `docs/decisions/0003-qnx-glue-port-discovery.md`.
 
 ## Accomplishments, lessons and next steps
 
 The protocol layer is tested on any Linux machine; on QNX every claim has a committed transcript, and the
 scripts put back every byte they change. Lesson: most of a DDK driver is not QNX code. Next: Intel ICH and i801 controllers (QEMU `q35`), reading the port base from
-the PCI API on a newer SDP, and interrupt-driven completion.
+PCI configuration space, and interrupt-driven completion.
 
 ## Limitations
 
 - Tested only on QEMU `pc` (PIIX4) with the QNX 8.0 x86_64 quick-start image. ICH and i801 are not claimed.
 - Polling with a bounded retry count, no interrupts.
-- No timing figures, because the QNX license does not allow publishing benchmark results.
+- QNX asks entries not to publish evaluations of QNX's own software (forum topic 45882). This repository
+  has no timing figures; any it adds will be for qnx-smbus's own code.
 - I2C transfers with no SMBus equivalent are rejected, not emulated.
 - QEMU's EEPROMs start filled with zeros, so there is no real memory-module data to decode.
 

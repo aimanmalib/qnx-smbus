@@ -1,0 +1,24 @@
+QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+source: 98a524c
+
+$ nm sdk/x86_64/lib/libi2c-master.a | grep secpol
+                 U secpol_close
+0000000000000000 b secpol_hdl
+                 U secpol_open
+                 U secpol_resmgr_attach
+                 U secpol_transition_type
+
+$ nm src-98a524c/build/qnx/smb-piix4 | grep secpol
+                 U secpol_close
+000000000000b010 b secpol_hdl
+                 U secpol_open
+                 U secpol_resmgr_attach
+                 U secpol_transition_type
+
+$ readelf -d src-98a524c/build/qnx/smb-piix4 | grep NEEDED
+ 0x0000000000000001 (NEEDED)             Shared library: [libsecpol.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libpci.so.3.0]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libregex.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]

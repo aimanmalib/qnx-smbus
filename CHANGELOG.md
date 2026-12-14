@@ -20,3 +20,6 @@
   and every other time figure in the form text still fails the test.
 - Form text "About the project" cut to under 900 words: overlapping sections merged, every recorded step count,
   QNX call, credit, limitation and judging-criteria paragraph kept; signal names written as code.
+- Docs say only what the repository shows: run headers described as the `target:` line they are, why
+  `libsecpol` is linked (`results/qnx/s5-libsecpol.txt`, `nm` on the target), the PCI and timing notes reworded
+  to what the driver does (forum topic 45882), and `ipmi-id` / `ipmi` / `edid` marked host-tested (ADR 0010).
