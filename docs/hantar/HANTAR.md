@@ -32,9 +32,7 @@ Low-level Software. Bonus prizes this entry fits: Best Codelab / Tutorial, Best 
 
 Every QEMU `pc` machine, including the one behind the QNX 8.0 quick-start image, contains an Intel PIIX4
 south bridge with an SMBus host controller (PCI `8086:7113`), and QEMU puts 8 small EEPROMs on that bus.
-QNX ships no driver for it, so the stock image has no `/dev/i2c*`. Sensor readers, tools for EEPROMs and
-board-identification code all need real hardware first. The QNX I2C Driver
-Development Kit is the official way to write the missing driver, but its documentation shows only a stub
+QNX ships no driver for it, so the stock image has no `/dev/i2c*`. The QNX I2C Driver Development Kit is the official way to write the missing driver, but its documentation shows only a stub
 and a Raspberry Pi 4 example. I wanted a complete DDK driver for a controller every QEMU user already has.
 
 ## What it does
@@ -89,9 +87,8 @@ recorded process id. The choices are in `docs/decisions/0003-qnx-glue-port-disco
 
 ## Accomplishments, lessons and next steps
 
-The protocol layer is tested on any Linux machine; on QNX every claim has a committed transcript, and the
-scripts put back every byte they change. Lesson: most of a DDK driver is not QNX code. Next: Intel ICH and i801 controllers (QEMU `q35`), reading the port base from
-PCI configuration space, and interrupt-driven completion.
+The protocol layer is tested on any Linux machine; on QNX every claim has a committed transcript. Lesson: most of a DDK driver is not QNX code. Next: ICH and i801 controllers (QEMU `q35`), the port base
+from PCI configuration space, and interrupts.
 
 ## Limitations
 
@@ -111,9 +108,10 @@ driver killed with `SIGKILL` and restarted.
 **Design.** A portable protocol core behind three function pointers, one glue file for the DDK, named
 errors for every controller status, and design decisions written down in `docs/decisions/`.
 
-**Potential Impact.** Everyone running QNX 8.0 in QEMU gets an I2C bus with 8 devices on it, so I2C and
-SMBus client code can be written and tested before any board arrives. The tutorial shows how to write the
-next DDK driver.
+**Potential Impact.** Three kinds of work need this bus: reading memory-module SPD (Serial Presence Detect)
+and board-identification EEPROMs, talking to a BMC over SSIF (IPMI v2.0; tested on the host model), and CI that tests I2C
+client code without a board, on the stock QEMU image. On QNX the driver runs without root and can be
+killed and restarted while clients get an error, not a hang (`s4-robust.txt`).
 
 **Innovation.** The stock QNX image cannot reach a device that is already in every QEMU `pc` machine. This
 driver makes it usable as an ordinary `/dev/i2c0` and drops root after start-up.

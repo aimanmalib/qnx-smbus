@@ -39,6 +39,15 @@ table of hardware functions. The DDK documentation shows a stub driver and a Ras
 qnx-smbus is a complete DDK driver for a real Intel controller that everyone running QNX in QEMU already
 has, with a client tool, host tests and recorded runs on QNX 8.0.
 
+Who would use it: tools that read the SPD data of memory modules (Serial Presence Detect EEPROMs at 0x50
+to 0x57) or board-identification EEPROMs; code that talks to a board management controller over SSIF, the
+SMBus transport in the IPMI v2.0 specification (`smbus-tool ipmi-id` sends Get Device ID, tested on the
+host against a register model); and CI jobs that test I2C client code with no board farm, using the host
+tests and the stock QEMU image. Why QNX: the driver is an ordinary process. It runs without root, keeping
+three abilities; when it is killed with `SIGKILL` the client stops with an error instead of hanging, and
+the driver is restarted ([`results/qnx/s4-robust.txt`](results/qnx/s4-robust.txt): non-root,
+driver-kill, driver restarted).
+
 ## How it works
 
 1. **The DDK does the QNX side of the device file.** `libi2c-master` creates `/dev/i2c<unit>`, parses the

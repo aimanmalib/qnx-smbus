@@ -28,3 +28,5 @@
 - Form sheets hold only form text (owner-answer notes and internal-check mentions removed); the README video
   link is tested against `video/TERBIT.json`, the published video; the form says `s2`-`s4` have a `target:` line
   near the top and `s5` starts with `uname -a`.
+- README `## Why` and the form's Potential Impact say who uses the driver (SPD and board-ID EEPROMs,
+  IPMI over SSIF, CI without a board) and why QNX, citing the non-root and driver-kill steps in `s4-robust.txt`.
