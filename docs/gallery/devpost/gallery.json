@@ -31,7 +31,7 @@
     "^70:",
     "^found 8 device",
     "^\\[rc=0\\]",
-    "^PASS scan 8 devices",
+    "^PASS scan eeproms 0x50-0x57",
     "^RESULT: "
    ]
   },

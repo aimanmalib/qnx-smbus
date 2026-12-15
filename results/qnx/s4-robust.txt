@@ -1,25 +1,25 @@
 # qnx-smbus robustness (smb-piix4 + smbus-tool)
 target: qnx-target (QNX 8.0.0 x86pc)
-source: 2b90cea
+source: 891a151
 client user: qnxuser (1000:1000)
 fingerprint (cksum):
 2503577948 255888 build/qnx/smb-piix4
-3688433762 23296 build/qnx/smbus-tool
+1005847783 32416 build/qnx/smbus-tool
 
 ## 1. start as root, then run as 1000:1000
 $ sudo -n build/qnx/smb-piix4 -p 0x700 -w ./smb-piix4.pid -U 1000:1000 -v --u 0 &
-PASS driver start (pid 294064166, /dev/i2c0)
+PASS driver start (pid 458530851, /dev/i2c0)
 --- driver log:
 smb-piix4: found 8086:7113 at B0:D01:F3
 smb-piix4: running as uid 1000 gid 1000; setuid(0) refused: Operation not permitted
 smb-piix4: PIIX4 SMBus at port 0x700 ready
-$ pidin -p 294064166 user
+$ pidin -p 458530851 user
      pid name                                uid        gid       euid       egid       suid       sgid grouplist                               
-294064166 build/qnx/smb-piix4                1000       1000       1000       1000       1000       1000 
+458530851 build/qnx/smb-piix4                1000       1000       1000       1000       1000       1000 
 [rc=0]
-$ pidin -p 294064166 abilities
+$ pidin -p 458530851 abilities
      pid name                         
-294064166 build/qnx/smb-piix4          
+458530851 build/qnx/smb-piix4          
            spawn_setuid  --L-
            spawn_setgid  --L-
                  setuid  --L-
@@ -109,7 +109,7 @@ default_timer_tolerance  --L-
                     eol  --L-
 [rc=0]
 $ ls -l /dev/i2c0
-crw-rw----  1 qnxuser qnxuser 0,   1 2026-12-11 22:46 /dev/i2c0
+crw-rw----  1 qnxuser qnxuser 0,   1 2026-12-15 09:05 /dev/i2c0
 [rc=0]
 $ smbus-tool info
 /dev/i2c0: speed_mode 0x1 (standard), addr_mode 0x2 (7-bit), caps 0x1 (force-stop)
@@ -142,22 +142,22 @@ PASS two-clients (200 reads each, no mixed data)
 
 ## 3. kill a client in the middle of its loop
 $ smbus-tool loop 0x50 0x00 16 0 > loop-a.out &
-$ kill -9 294232098
+$ kill -9 458698781
 [rc=0]
 $ smbus-tool loop 0x51 0x00 16 200
 loop 0x51 at 0x00: 16 byte(s) per read, reference taken
 loop 0x51: finished after 200 read(s), 0 mismatch(es)
 [rc=0]
-PASS client-kill (driver pid 294064166 still serving)
+PASS client-kill (driver pid 458530851 still serving)
 
 ## 4. kill the driver (SIGKILL) while a client is looping
 $ smbus-tool loop 0x50 0x00 16 0 > loop-a.out &
-$ kill -9 294064166
+$ kill -9 458530851
 [rc=0]
 --- loop-a.out:
 loop 0x50 at 0x00: 16 byte(s) per read, reference taken
 smbus-tool: read 0x50: No such process
-loop 0x50: stopped by an error after 187 read(s), 0 mismatch(es)
+loop 0x50: stopped by an error after 191 read(s), 0 mismatch(es)
 [client rc=1]
 $ ls /dev/i2c0
 ls: /dev/i2c0: No such file or directory
@@ -171,7 +171,7 @@ $ smbus-tool loop 0x51 0x00 16 200
 loop 0x51 at 0x00: 16 byte(s) per read, reference taken
 loop 0x51: finished after 200 read(s), 0 mismatch(es)
 [rc=0]
-PASS driver restarted (pid 294400034); clients served the same data
+PASS driver restarted (pid 458858531); clients served the same data
 
 ## 5. restore the original bytes
 $ smbus-tool write 0x50 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00
@@ -189,7 +189,7 @@ $ smbus-tool -x read 0x51 0x00 16
 PASS restore original EEPROM bytes
 
 ## 6. stop (by recorded pid)
-$ sudo -n kill 294400034
+$ sudo -n kill 458858531
 [rc=0]
 $ ls /dev/i2c0
 ls: /dev/i2c0: No such file or directory

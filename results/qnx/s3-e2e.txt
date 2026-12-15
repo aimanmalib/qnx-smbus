@@ -1,13 +1,13 @@
 # qnx-smbus end-to-end (smb-piix4 + smbus-tool)
 target: qnx-target (QNX 8.0.0 x86pc)
-source: 3247ae4
+source: 891a151
 fingerprint (cksum):
-2212068082 251176 build/qnx/smb-piix4
-787473949 22944 build/qnx/smbus-tool
+2503577948 255888 build/qnx/smb-piix4
+1005847783 32416 build/qnx/smbus-tool
 
 ## 1. start the driver
 $ sudo -n build/qnx/smb-piix4 -p 0x700 -w ./smb-piix4.pid --u 0 &
-PASS driver start (pid 285888546, /dev/i2c0)
+PASS driver start (pid 457740323, /dev/i2c0)
 $ smbus-tool info
 /dev/i2c0: speed_mode 0x1 (standard), addr_mode 0x2 (7-bit), caps 0x1 (force-stop)
 [rc=0]
@@ -26,7 +26,8 @@ $ smbus-tool scan
 70: -- -- -- -- -- -- -- --
 found 8 device(s): 0x50 0x51 0x52 0x53 0x54 0x55 0x56 0x57
 [rc=0]
-PASS scan 8 devices (0x50 0x51 0x52 0x53 0x54 0x55 0x56 0x57)
+PASS scan eeproms 0x50-0x57 all present
+other devices: none
 
 ## 3. write a string, read it back
 $ smbus-tool -x read 0x50 0x00 13
@@ -56,11 +57,11 @@ eeprom-write 0x51: 8 byte(s) at 0x40 written and verified
 PASS eeprom-write 8 bytes to 0x51
 
 ## 5. restart the driver; data must still be on the device
-$ sudo -n kill 285888546
+$ sudo -n kill 457740323
 [rc=0]
-PASS driver stopped (pid 285888546)
+PASS driver stopped (pid 457740323)
 $ sudo -n build/qnx/smb-piix4 -p 0x700 -w ./smb-piix4.pid --u 0 &
-PASS driver restarted (pid 286265378)
+PASS driver restarted (pid 458129443)
 $ smbus-tool -x read 0x50 0x00 13
 0x71 0x6e 0x78 0x2d 0x73 0x6d 0x62 0x75 0x73 0x20 0x65 0x32 0x65
 [rc=0]
@@ -96,7 +97,7 @@ $ smbus-tool -x read 0x51 0x40 8
 PASS restore original EEPROM bytes
 
 ## 8. stop (by recorded pid)
-$ sudo -n kill 286265378
+$ sudo -n kill 458129443
 [rc=0]
 $ ls /dev/i2c0
 ls: /dev/i2c0: No such file or directory

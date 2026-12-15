@@ -30,6 +30,8 @@
   near the top and `s5` starts with `uname -a`.
 - README header, form text and `video/TERBIT.json` now name the second demo video (`https://youtu.be/-9LnjrhOtAY`,
   2 min 34 s): a client reads in a loop through `kill -9` and the restart, then a labelled host clip for SSIF and EDID.
+- `s3-e2e.txt` (14/14) and `s4-robust.txt` (9/9) recorded again on QNX 8.0 from `891a151`, so their `source:` line names
+  the commit the README describes; the figures, gallery cards and tutorial excerpt follow the new runs.
 - README `## Why` and the form's Potential Impact say who uses the driver (SPD and board-ID EEPROMs,
   IPMI over SSIF, CI without a board) and why QNX, citing the non-root and driver-kill steps in `s4-robust.txt`.
 - Demo video sources v2 (ADR 0011): a new take where a looping client is running when the driver is killed

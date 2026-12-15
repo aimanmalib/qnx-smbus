@@ -204,7 +204,7 @@ You should see (from [`s4-robust.txt`](../results/qnx/s4-robust.txt)):
 ```text
 smb-piix4: running as uid 1000 gid 1000; setuid(0) refused: Operation not permitted
      pid name                                uid        gid       euid       egid       suid       sgid grouplist
-294064166 build/qnx/smb-piix4                1000       1000       1000       1000       1000       1000
+458530851 build/qnx/smb-piix4                1000       1000       1000       1000       1000       1000
 ```
 
 `/dev/i2c0` now belongs to that user, so `smbus-tool` runs without `sudo`. Stop the driver with
