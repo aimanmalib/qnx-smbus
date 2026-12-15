@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 - 2026-12-15
 
 - Slides: `docs/deck.pdf` (8 slides, built from `deck/kandungan.json`), linked from the README header.
 - `smb-piix4`: QNX 8.0 I2C DDK driver for the Intel PIIX4 SMBus controller (`8086:7113`), creating
