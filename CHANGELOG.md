@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Slides: `docs/deck.pdf` (8 slides, built from `deck/kandungan.json`), linked from the README header.
 - `smb-piix4`: QNX 8.0 I2C DDK driver for the Intel PIIX4 SMBus controller (`8086:7113`), creating
   `/dev/i2c<unit>`; PCI presence check, port sanity check, bounded polling with KILL recovery.
 - `-U uid:gid`: run without root after start-up, keeping only the `io`, `pathspace` and `public_channel`

@@ -5,7 +5,7 @@
 <p align="center"><img src="https://img.shields.io/badge/licence-Apache--2.0-10151c" alt="Licence: Apache-2.0"> <img src="https://img.shields.io/badge/target-QNX%208.0-e39b5b" alt="Target: QNX 8.0"> <img src="https://img.shields.io/badge/built%20with-QNX%20I2C%20DDK-7cc49a" alt="Built with the QNX I2C Driver Development Kit"></p>
 
 <p align="center"><b>An SMBus driver for QNX 8.0, built with the QNX I2C Driver Development Kit</b> · <i>pemacu SMBus untuk QNX 8.0, dibina dengan DDK I2C</i>
-<br>▶︎ <a href="https://youtu.be/-9LnjrhOtAY"><b>Demo video, 2 min 34 s</b></a> · <a href="#see-it-run">Terminal demo</a> · <a href="#build-and-run">Build and run</a> · <a href="docs/tutorial.md">Tutorial</a> · <a href="#qnx-connection">QNX connection</a> · <a href="#results-on-qnx-80">Results</a> · <a href="#limits">Limits</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
+<br>▶︎ <a href="https://youtu.be/-9LnjrhOtAY"><b>Demo video, 2 min 34 s</b></a> · <a href="#see-it-run">Terminal demo</a> · <a href="#build-and-run">Build and run</a> · <a href="docs/tutorial.md">Tutorial</a> · <a href="docs/deck.pdf">Slides (PDF)</a> · <a href="#qnx-connection">QNX connection</a> · <a href="#results-on-qnx-80">Results</a> · <a href="#limits">Limits</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a> for the QNX Global Hackathon 2026</p>
 
 Start one driver and the stock QNX 8.0 QEMU image gets a working `/dev/i2c0`: 8 EEPROMs answer at

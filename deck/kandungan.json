@@ -1,0 +1,150 @@
+{
+ "_note": "Deck source. The shared deck build tool prints docs/deck.pdf from this file. Every number on a slide must appear in a file under `sumber`. Images are paths relative to this folder; they are the gallery cards that scripts/gallery.py renders.",
+ "tajuk": "qnx-smbus",
+ "bahasa": "en",
+ "label": "qnx-smbus, QNX Global Hackathon 2026",
+ "sumber": [
+  "README.md",
+  "results/qnx/s3-e2e.txt",
+  "results/qnx/s4-robust.txt"
+ ],
+ "tema": [
+  "deck/tema.css"
+ ],
+ "slaid": [
+  {
+   "id": "cover",
+   "jenis": "biasa",
+   "tajuk": "An SMBus driver for QNX 8.0",
+   "lead": "Start one driver and the stock QNX 8.0 QEMU image gets a working /dev/i2c0, built with the QNX I2C Driver Development Kit.",
+   "poin": [
+    "8 EEPROMs answer at 0x50 to 0x57.",
+    "Data written to them survives a driver restart.",
+    "The driver gives up root after start-up."
+   ],
+   "gambar": "../docs/gallery/devpost/1-scan.png",
+   "kapsyen": "smbus-tool scan on QNX 8.0 through the smb-piix4 driver",
+   "kaki": [
+    "Category: Low-level Software. Built in Malaysia by Aiman Malib.",
+    "Video (2 min 34 s): https://youtu.be/-9LnjrhOtAY",
+    "Code: https://github.com/aimanmalib/qnx-smbus"
+   ],
+   "permukaan": "cerah"
+  },
+  {
+   "id": "why",
+   "jenis": "biasa",
+   "tajuk": "Why it is needed",
+   "kriteria": "Potential Impact",
+   "lead": "Every QEMU pc machine has an Intel PIIX4 SMBus controller (PCI 8086:7113) with 8 small EEPROMs on it. QNX ships no driver for it.",
+   "poin": [
+    "So the stock image has no /dev/i2c* at all.",
+    "Sensor readers, memory-chip tools and board-identification code cannot be tested without a board on the desk.",
+    "With this driver, CI jobs can test I2C client code with no board farm."
+   ],
+   "gambar": "../docs/gallery/devpost/3-first-light.png",
+   "kapsyen": "PCI 8086:7113 is there; /dev/i2c0 appears when smb-piix4 starts",
+   "permukaan": "cerah"
+  },
+  {
+   "id": "layers",
+   "jenis": "biasa",
+   "tajuk": "How it is built",
+   "kriteria": "Technological Implementation",
+   "lead": "libi2c-master from the DDK runs the resource manager. My driver fills its table of hardware functions.",
+   "poin": [
+    "src/qnx/smb_piix4.c is the whole DDK glue: I/O privilege, a PCI check, 16 mapped SMBus ports.",
+    "src/core is portable C11 with no QNX headers: quick, byte, byte-data, word-data and block transactions.",
+    "A mutex keeps one transaction on the bus at a time."
+   ],
+   "gambar": "../docs/gallery/devpost/2-layers.png",
+   "kapsyen": "Protocol core, one glue file, any client of /dev/i2c0",
+   "permukaan": "cerah"
+  },
+  {
+   "id": "errors",
+   "jenis": "biasa",
+   "tajuk": "Named errors, never faked",
+   "kriteria": "Design",
+   "lead": "PIIX4 cannot send arbitrary I2C. Requests with an SMBus equivalent are mapped; anything else fails with a log line.",
+   "poin": [
+    "No acknowledge becomes I2C_STATUS_NACK; a bus collision becomes I2C_STATUS_ARBL.",
+    "The status register is polled with a bounded retry count, so a stuck bus is an error, never an endless loop.",
+    "A stuck controller is recovered with the KILL bit."
+   ],
+   "gambar": "../docs/gallery/devpost/5-errors.png",
+   "kapsyen": "Error paths from the recorded run on QNX 8.0",
+   "permukaan": "cerah"
+  },
+  {
+   "id": "nonroot",
+   "jenis": "biasa",
+   "tajuk": "The driver drops root",
+   "kriteria": "Technological Implementation",
+   "lead": "With -U uid:gid the driver keeps three process-manager abilities, locks every other one and runs as an ordinary user.",
+   "poin": [
+    "Only io, pathspace and public_channel stay allowed; setuid(0) is refused.",
+    "Clients then open /dev/i2c0 without sudo.",
+    "When I kill the driver with kill -9, the client stops with an error instead of hanging, and the restarted driver serves the same bytes."
+   ],
+   "gambar": "../docs/gallery/devpost/6-non-root.png",
+   "kapsyen": "pidin user and pidin abilities for the driver on QNX 8.0",
+   "permukaan": "cerah"
+  },
+  {
+   "id": "results",
+   "jenis": "angka",
+   "tajuk": "Recorded on QNX 8.0",
+   "kriteria": "Technological Implementation",
+   "angka": [
+    {"nilai": "14/14", "label": "end-to-end steps passed: scan, write and read back, eeprom-write with verify, restart, NACK, restore"},
+    {"nilai": "9/9", "label": "robustness steps passed: non-root driver, 2 clients at once, a client killed, the driver killed and restarted"},
+    {"nilai": "8", "label": "EEPROMs found by the scan, exactly as QEMU places them"}
+   ],
+   "kaki": [
+    "QNX 8.0.0 x86_64 in QEMU pc, native build on the target. Functional results only.",
+    "Sources: results/qnx/s3-e2e.txt, results/qnx/s4-robust.txt"
+   ],
+   "permukaan": "cerah"
+  },
+  {
+   "id": "host",
+   "jenis": "biasa",
+   "tajuk": "Tested without QNX",
+   "kriteria": "Design",
+   "lead": "The core reaches hardware only through in8, out8 and delay_us. On Linux they drive a register model of the PIIX4, written from the Intel datasheet.",
+   "poin": [
+    "bash scripts/gerbang-ujian.sh builds with -Wall -Wextra -Werror and runs the Python unittest suite through ctypes.",
+    "Tests cover every transaction type, each error path, and 2 and 8 threads sharing one bus.",
+    "No QNX SDP file is in the repository; the gate refuses one."
+   ],
+   "gambar": "../docs/gallery/devpost/7-two-clients.png",
+   "kapsyen": "Two clients at once on QNX 8.0, no mixed data",
+   "permukaan": "cerah"
+  },
+  {
+   "id": "next",
+   "jenis": "seterusnya",
+   "tajuk": "What's next",
+   "kriteria": "Potential Impact",
+   "langkah": [
+    {"nama": "ICH and i801", "buka": "QEMU q35 and many x86 boards use a very similar register block. I will test them before I claim them."},
+    {"nama": "Port base from PCI", "buka": "Today -p is required. Next, the driver reads the base from configuration space."},
+    {"nama": "Interrupts", "buka": "Replace polling with the controller's interrupt, keeping the bounded error paths."}
+   ],
+   "jalan_tajuk": "Works today",
+   "jalan": [
+    "/dev/i2c0 on the stock QNX 8.0 QEMU image.",
+    "smbus-tool: info, scan, read, write, dump, eeprom-write, loop, bus-reset.",
+    "A non-root driver that a client survives killing."
+   ],
+   "had_tajuk": "Limitations",
+   "had": [
+    "Tested only on QEMU pc (PIIX4). No timing figures for QNX software.",
+    "I2C transfers with no SMBus equivalent are rejected, not emulated.",
+    "QEMU's EEPROMs start filled with zeros, so there is no real memory-module data."
+   ],
+   "permukaan": "cerah"
+  }
+ ]
+}

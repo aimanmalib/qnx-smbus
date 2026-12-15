@@ -1,0 +1,49 @@
+[
+ {
+  "text": "QNX-SMBUS, QNX GLOBAL HACKATHON 2026\nAN SMBUS DRIVER FOR QNX 8.0\n\nStart one driver and the stock QNX 8.0 QEMU image gets a working /dev/i2c0, built with the QNX I2C Driver Development Kit.\n\n8 EEPROMs answer at 0x50 to 0x57.\nData written to them survives a driver restart.\nThe driver gives up root after start-up.\nsmbus-tool scan on QNX 8.0 through the smb-piix4 driver\n\nCategory: Low-level Software. Built in Malaysia by Aiman Malib.\n\nVideo (2 min 34 s): https://youtu.be/-9LnjrhOtAY\n\nCode: https://github.com/aimanmalib/qnx-smbus",
+  "links": [
+   {
+    "href": "https://youtu.be/-9LnjrhOtAY",
+    "x": 448.0625,
+    "y": 866.21875,
+    "w": 436.875,
+    "h": 33
+   },
+   {
+    "href": "https://github.com/aimanmalib/qnx-smbus",
+    "x": 229.625,
+    "y": 910.609375,
+    "w": 608.5,
+    "h": 33
+   }
+  ]
+ },
+ {
+  "text": "QNX-SMBUS, QNX GLOBAL HACKATHON 2026\nPOTENTIAL IMPACT\nWHY IT IS NEEDED\n\nEvery QEMU pc machine has an Intel PIIX4 SMBus controller (PCI 8086:7113) with 8 small EEPROMs on it. QNX ships no driver for it.\n\nSo the stock image has no /dev/i2c* at all.\nSensor readers, memory-chip tools and board-identification code cannot be tested without a board on the desk.\nWith this driver, CI jobs can test I2C client code with no board farm.\nPCI 8086:7113 is there; /dev/i2c0 appears when smb-piix4 starts",
+  "links": []
+ },
+ {
+  "text": "QNX-SMBUS, QNX GLOBAL HACKATHON 2026\nTECHNOLOGICAL IMPLEMENTATION\nHOW IT IS BUILT\n\nlibi2c-master from the DDK runs the resource manager. My driver fills its table of hardware functions.\n\nsrc/qnx/smb_piix4.c is the whole DDK glue: I/O privilege, a PCI check, 16 mapped SMBus ports.\nsrc/core is portable C11 with no QNX headers: quick, byte, byte-data, word-data and block transactions.\nA mutex keeps one transaction on the bus at a time.\nProtocol core, one glue file, any client of /dev/i2c0",
+  "links": []
+ },
+ {
+  "text": "QNX-SMBUS, QNX GLOBAL HACKATHON 2026\nDESIGN\nNAMED ERRORS, NEVER FAKED\n\nPIIX4 cannot send arbitrary I2C. Requests with an SMBus equivalent are mapped; anything else fails with a log line.\n\nNo acknowledge becomes I2C_STATUS_NACK; a bus collision becomes I2C_STATUS_ARBL.\nThe status register is polled with a bounded retry count, so a stuck bus is an error, never an endless loop.\nA stuck controller is recovered with the KILL bit.\nError paths from the recorded run on QNX 8.0",
+  "links": []
+ },
+ {
+  "text": "QNX-SMBUS, QNX GLOBAL HACKATHON 2026\nTECHNOLOGICAL IMPLEMENTATION\nTHE DRIVER DROPS ROOT\n\nWith -U uid:gid the driver keeps three process-manager abilities, locks every other one and runs as an ordinary user.\n\nOnly io, pathspace and public_channel stay allowed; setuid(0) is refused.\nClients then open /dev/i2c0 without sudo.\nWhen I kill the driver with kill -9, the client stops with an error instead of hanging, and the restarted driver serves the same bytes.\npidin user and pidin abilities for the driver on QNX 8.0",
+  "links": []
+ },
+ {
+  "text": "QNX-SMBUS, QNX GLOBAL HACKATHON 2026\nTECHNOLOGICAL IMPLEMENTATION\nRECORDED ON QNX 8.0\n14/14\nend-to-end steps passed: scan, write and read back, eeprom-write with verify, restart, NACK, restore\n9/9\nrobustness steps passed: non-root driver, 2 clients at once, a client killed, the driver killed and restarted\n8\nEEPROMs found by the scan, exactly as QEMU places them\n\nQNX 8.0.0 x86_64 in QEMU pc, native build on the target. Functional results only.\n\nSources: results/qnx/s3-e2e.txt, results/qnx/s4-robust.txt",
+  "links": []
+ },
+ {
+  "text": "QNX-SMBUS, QNX GLOBAL HACKATHON 2026\nDESIGN\nTESTED WITHOUT QNX\n\nThe core reaches hardware only through in8, out8 and delay_us. On Linux they drive a register model of the PIIX4, written from the Intel datasheet.\n\nbash scripts/gerbang-ujian.sh builds with -Wall -Wextra -Werror and runs the Python unittest suite through ctypes.\nTests cover every transaction type, each error path, and 2 and 8 threads sharing one bus.\nNo QNX SDP file is in the repository; the gate refuses one.\nTwo clients at once on QNX 8.0, no mixed data",
+  "links": []
+ },
+ {
+  "text": "QNX-SMBUS, QNX GLOBAL HACKATHON 2026\nPOTENTIAL IMPACT\nWHAT'S NEXT\nICH and i801\nQEMU q35 and many x86 boards use a very similar register block. I will test them before I claim them.\nPort base from PCI\nToday -p is required. Next, the driver reads the base from configuration space.\nInterrupts\nReplace polling with the controller's interrupt, keeping the bounded error paths.\nWORKS TODAY\n/dev/i2c0 on the stock QNX 8.0 QEMU image.\nsmbus-tool: info, scan, read, write, dump, eeprom-write, loop, bus-reset.\nA non-root driver that a client survives killing.\nLIMITATIONS\nTested only on QEMU pc (PIIX4). No timing figures for QNX software.\nI2C transfers with no SMBus equivalent are rejected, not emulated.\nQEMU's EEPROMs start filled with zeros, so there is no real memory-module data.",
+  "links": []
+ }
+]
